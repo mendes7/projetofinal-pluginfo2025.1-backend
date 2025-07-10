@@ -1,0 +1,11 @@
+### Create user
+
+POST http://localhost:3000/user
+content-type: application/json
+
+{
+  "name": "Test User",
+  "email": "testuser@example.com",
+  "password": "securePassword123",
+  "age": 30
+}

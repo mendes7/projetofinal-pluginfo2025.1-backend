@@ -1,0 +1,16 @@
+services:
+
+  postgres:
+    image: postgres:latest
+    container_name: postgres_container_nest
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: secret
+      POSTGRES_DB: api_nest
+    ports:
+      - "5432:5432"
+    volumes:
+      - apinest_data:/var/lib/postgresql/data
+
+volumes:
+  apinest_data:
