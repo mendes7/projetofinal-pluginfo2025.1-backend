@@ -1,6 +1,6 @@
 import { Injectable, ConflictException } from '@nestjs/common';
-import { UserIService } from '../interfaces/user/user-service';
-import { UserIRepository } from '../interfaces/user/user-repository';
+import { UserIService } from './interfaces/user-service.interface';
+import { UserIRepository } from './interfaces/user-repository.interface';
 import { User } from '@prisma/client';
 
 @Injectable()

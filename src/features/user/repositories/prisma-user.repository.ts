@@ -1,5 +1,5 @@
 import { PrismaService } from 'src/database/prisma.service';
-import { UserIRepository } from '../interfaces/user/user-repository';
+import { UserIRepository } from '../interfaces/user-repository.interface';
 import { Injectable } from '@nestjs/common';
 import { User } from '@prisma/client';
 
