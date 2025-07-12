@@ -1,9 +1,0 @@
-services:
-  app:
-    build:
-      target: builder
-    volumes:
-      - ./src:/app/src
-      - ./prisma:/app/prisma
-
-    command: npm run start:dev
