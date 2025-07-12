@@ -1,22 +1,30 @@
 import { Injectable, ConflictException } from '@nestjs/common';
-import { UserIService } from './interfaces/user-service.interface';
-import { UserIRepository } from './interfaces/user-repository.interface';
-import { User } from '@prisma/client';
+import { IUserService } from './interfaces/user-service.interface';
+import { IUserRepository } from './interfaces/user-repository.interface';
+import { UserResponseDto } from './dtos/user-response.dto';
+import { CreateUserDto } from './dtos/user-create.dto';
 
 @Injectable()
-export class UserService implements UserIService {
-  constructor(private userIRepository: UserIRepository) {}
+export class UserService implements IUserService {
+  constructor(private userRepository: IUserRepository) {}
 
-  async create(name: string, email: string, password: string, age: number) {
-    const existing = await this.userIRepository.findByEmail(email);
+  async create(data: CreateUserDto): Promise<UserResponseDto> {
+    const existing = await this.userRepository.findByEmail(data.email);
     if (existing) {
       throw new ConflictException('Email already exists');
     }
-
-    await this.userIRepository.create(name, email, password, age);
+    return this.userRepository.create(data);
   }
 
-  findByEmail(email: string): Promise<User | null> {
-    return this.userIRepository.findByEmail(email);
+  async getAll(): Promise<UserResponseDto[]> {
+    return this.userRepository.findAll();
+  }
+
+  async getByEmail(email: string): Promise<UserResponseDto | null> {
+    const user = await this.userRepository.findByEmail(email);
+    if (!user) {
+      throw new ConflictException(`User with email ${email} not found`);
+    }
+    return user;
   }
 }

@@ -1,11 +1,8 @@
-import { User } from '@prisma/client';
+import { CreateUserDto } from '../dtos/user-create.dto';
+import { UserResponseDto } from '../dtos/user-response.dto';
 
-export abstract class UserIRepository {
-  abstract create(
-    name: string,
-    email: string,
-    password: string,
-    age: number,
-  ): Promise<void>;
-  abstract findByEmail(email: string): Promise<User | null>;
+export abstract class IUserRepository {
+  abstract create(data: CreateUserDto): Promise<UserResponseDto>;
+  abstract findAll(): Promise<UserResponseDto[]>;
+  abstract findByEmail(email: string): Promise<UserResponseDto | null>;
 }

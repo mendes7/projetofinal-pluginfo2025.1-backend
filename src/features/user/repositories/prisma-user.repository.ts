@@ -1,29 +1,30 @@
 import { PrismaService } from 'src/database/prisma.service';
-import { UserIRepository } from '../interfaces/user-repository.interface';
+import { IUserRepository } from '../interfaces/user-repository.interface';
 import { Injectable } from '@nestjs/common';
-import { User } from '@prisma/client';
+import { Prisma } from '@prisma/client';
+import { UserResponseDto, SAFE_USER_SELECT } from '../dtos/user-response.dto';
 
 @Injectable()
-export class PrismaUserRepository implements UserIRepository {
+export class PrismaUserRepository implements IUserRepository {
   constructor(private prisma: PrismaService) {}
 
-  async create(
-    name: string,
-    email: string,
-    password: string,
-    age: number,
-  ): Promise<void> {
-    await this.prisma.user.create({
-      data: {
-        name,
-        email,
-        password,
-        age,
-      },
+  async create(data: Prisma.UserCreateInput): Promise<UserResponseDto> {
+    return await this.prisma.user.create({
+      data,
+      select: SAFE_USER_SELECT,
     });
   }
 
-  async findByEmail(email: string): Promise<User | null> {
-    return this.prisma.user.findUnique({ where: { email } });
+  async findAll(): Promise<UserResponseDto[]> {
+    return await this.prisma.user.findMany({
+      select: SAFE_USER_SELECT,
+    });
+  }
+
+  async findByEmail(email: string): Promise<UserResponseDto | null> {
+    return this.prisma.user.findUnique({
+      where: { email },
+      select: SAFE_USER_SELECT,
+    });
   }
 }

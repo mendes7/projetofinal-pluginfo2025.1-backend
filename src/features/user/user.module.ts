@@ -1,17 +1,21 @@
 import { Module } from '@nestjs/common';
-import { UserController } from './user.controller';
-import { UserService } from './user.service';
 import { DatabaseModule } from '../../database/database.module';
+import { UserController } from './user.controller';
+import { IUserService } from './interfaces/user-service.interface';
+import { UserService } from './user.service';
+import { IUserRepository } from './interfaces/user-repository.interface';
 import { PrismaUserRepository } from './repositories/prisma-user.repository';
-import { UserIRepository } from './interfaces/user-repository.interface';
 
 @Module({
   imports: [DatabaseModule],
   controllers: [UserController],
   providers: [
-    UserService,
     {
-      provide: UserIRepository,
+      provide: IUserService,
+      useClass: UserService,
+    },
+    {
+      provide: IUserRepository,
       useClass: PrismaUserRepository,
     },
   ],
