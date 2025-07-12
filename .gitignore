@@ -35,6 +35,9 @@ lerna-debug.log*
 !.vscode/launch.json
 !.vscode/extensions.json
 
+# development tools
+docker-compose.override.yml
+
 # dotenv environment variable files
 .env
 .env.docker
