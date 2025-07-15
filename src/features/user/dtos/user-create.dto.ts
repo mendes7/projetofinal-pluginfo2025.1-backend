@@ -1,6 +1,6 @@
 import { IsNotEmpty, IsEmail, IsInt, Min } from 'class-validator';
 
-export class CreateUserBody {
+export class CreateUserDto {
   @IsNotEmpty()
   name: string;
 
