@@ -1,0 +1,84 @@
+import { Test } from '@nestjs/testing';
+import { UserService } from './user.service';
+import { IUserRepository } from './interfaces/user-repository.interface';
+import { CreateUserDto } from './dtos/user-create.dto';
+import { ConflictException } from '@nestjs/common';
+
+describe('UserService', () => {
+  let userService: UserService;
+  let userRepository: IUserRepository;
+
+  beforeEach(async () => {
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        UserService,
+        {
+          provide: IUserRepository,
+          useValue: {
+            create: jest.fn().mockResolvedValue({
+              id: '1',
+              name: 'Test User',
+              email: 'test@example.com',
+              age: 25,
+              role: 'EVENT_OWNER',
+            }),
+            findByEmail: jest.fn().mockResolvedValue(null),
+          },
+        },
+      ],
+    }).compile();
+
+    userService = moduleRef.get<UserService>(UserService);
+    userRepository = moduleRef.get<IUserRepository>(IUserRepository);
+  });
+
+  describe('create', () => {
+    it('should create a new user', async () => {
+      const createUserDto: CreateUserDto = {
+        name: 'Test User',
+        email: 'test@example.com',
+        age: 25,
+        password: 'password123',
+      };
+
+      const result = await userService.create(createUserDto);
+
+      const findByEmailSpy = jest.spyOn(userRepository, 'findByEmail');
+      expect(findByEmailSpy).toHaveBeenCalledWith(createUserDto.email);
+      findByEmailSpy.mockRestore();
+
+      const createSpy = jest.spyOn(userRepository, 'create');
+      expect(createSpy).toHaveBeenCalledWith(createUserDto);
+      createSpy.mockRestore();
+
+      expect(result).toEqual({
+        id: '1',
+        name: 'Test User',
+        email: 'test@example.com',
+        age: 25,
+        role: 'EVENT_OWNER',
+      });
+    });
+
+    it('should throw ConflictException if email already exists', async () => {
+      jest.spyOn(userRepository, 'findByEmail').mockResolvedValueOnce({
+        id: '2',
+        name: 'Existing User',
+        email: 'existing@example.com',
+        age: 30,
+        role: 'EVENT_OWNER',
+      });
+
+      const createUserDto: CreateUserDto = {
+        name: 'Test User',
+        email: 'existing@example.com',
+        age: 25,
+        password: 'password123',
+      };
+
+      await expect(userService.create(createUserDto)).rejects.toThrow(
+        ConflictException,
+      );
+    });
+  });
+});
