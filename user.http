@@ -1,5 +1,4 @@
 ### Create user
-
 POST http://localhost:3333/users
 content-type: application/json
 
@@ -10,6 +9,25 @@ content-type: application/json
   "age": 30
 }
 
-### Get all users
+### /users                  Get all users
+### /users?id=1             get by id
+### /users?email=exemplo    get by email
 
 GET http://localhost:3333/users
+Content-Type: application/json
+
+### /users?id=1             delete by id
+DELETE http://localhost:3333/users?id=9214ebcb-4755-4045-8c17-54d420d569bd
+Content-Type: application/json
+
+### Update user
+PATCH http://localhost:3333/users?id=f80f8b7f-22a6-409b-a0d3-2aa95be618b8
+Content-Type: application/json
+
+{
+  "name": "Updated User"
+}
+
+
+
+
