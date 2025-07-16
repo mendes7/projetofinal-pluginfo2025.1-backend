@@ -8,7 +8,7 @@ export class UserController {
   constructor(private userService: IUserService) {}
 
   @Post('users')
-  async postUser(@Body() body: CreateUserDto): Promise<UserResponseDto> {
+  async create(@Body() body: CreateUserDto): Promise<UserResponseDto> {
     const user = await this.userService.create(body);
     return user;
   }

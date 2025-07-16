@@ -1,0 +1,56 @@
+import { Test } from '@nestjs/testing';
+import { UserController } from './user.controller';
+import { IUserService } from './interfaces/user-service.interface';
+import { CreateUserDto } from './dtos/user-create.dto';
+
+describe('UserController', () => {
+  let userController: UserController;
+  let userService: IUserService;
+
+  beforeEach(async () => {
+    const moduleRef = await Test.createTestingModule({
+      controllers: [UserController],
+      providers: [
+        {
+          provide: IUserService,
+          useValue: {
+            create: jest.fn().mockResolvedValue({
+              id: '1',
+              name: 'Test User',
+              email: 'test@example.com',
+              age: 25,
+              role: 'EVENT_OWNER',
+            }),
+          },
+        },
+      ],
+    }).compile();
+
+    userController = moduleRef.get<UserController>(UserController);
+    userService = moduleRef.get<IUserService>(IUserService);
+  });
+
+  describe('create', () => {
+    it('should create a new user', async () => {
+      const createUserDto: CreateUserDto = {
+        name: 'Test User',
+        email: 'test@example.com',
+        age: 25,
+        password: 'password123',
+      };
+
+      const result = await userController.create(createUserDto);
+
+      expect(result).toEqual({
+        id: '1',
+        name: 'Test User',
+        email: 'test@example.com',
+        age: 25,
+        role: 'EVENT_OWNER',
+      });
+      const createSpy = jest.spyOn(userService, 'create');
+      expect(createSpy).toHaveBeenCalledWith(createUserDto);
+      createSpy.mockRestore();
+    });
+  });
+});
