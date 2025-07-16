@@ -5,6 +5,7 @@ import { UserResponseDto } from './dtos/user-response.dto';
 import { CreateUserDto } from './dtos/user-create.dto';
 import { UserSearchDto } from './dtos/user-search.dto';
 import { hash } from 'bcrypt';
+import { UpdateUserDto } from './dtos/user-update.dto';
 
 @Injectable()
 export class UserService implements IUserService {
@@ -39,6 +40,17 @@ export class UserService implements IUserService {
       return [];
     }
     return this.userRepository.findAll();
+  }
+
+  async update(id: string, data: UpdateUserDto): Promise<UserResponseDto> {
+    const user = await this.userRepository.findById(id);
+    if (!user) {
+      throw new ConflictException('User not found');
+    }
+    if (data.password) {
+      data.password = await hash(data.password, 10);
+    }
+    return this.userRepository.update(id, data);
   }
 
   async delete(id: string): Promise<void> {

@@ -35,6 +35,17 @@ export class PrismaUserRepository implements IUserRepository {
     });
   }
 
+  async update(
+    id: string,
+    data: Prisma.UserUpdateInput,
+  ): Promise<UserResponseDto> {
+    return await this.prisma.user.update({
+      where: { id },
+      data,
+      select: SAFE_USER_SELECT,
+    });
+  }
+
   async delete(id: string): Promise<void> {
     await this.prisma.user.delete({
       where: { id },
