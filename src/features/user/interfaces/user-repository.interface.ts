@@ -6,4 +6,5 @@ export abstract class IUserRepository {
   abstract findById(id: string): Promise<UserResponseDto | null>;
   abstract findByEmail(email: string): Promise<UserResponseDto | null>;
   abstract findAll(): Promise<UserResponseDto[]>;
+  abstract delete(id: string): Promise<void>;
 }

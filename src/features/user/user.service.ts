@@ -35,4 +35,12 @@ export class UserService implements IUserService {
     }
     return this.userRepository.findAll();
   }
+
+  async delete(id: string): Promise<void> {
+    const user = await this.userRepository.findById(id);
+    if (!user) {
+      throw new ConflictException('User not found');
+    }
+    await this.userRepository.delete(id);
+  }
 }

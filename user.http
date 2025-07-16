@@ -14,7 +14,11 @@ content-type: application/json
 ### /users?id=1             get by id
 ### /users?email=exemplo    get by email
 
-GET http://localhost:3333/users?email=testusesr@example.com
+GET http://localhost:3333/users
+Content-Type: application/json
+
+### /users?id=1             delete by id
+DELETE http://localhost:3333/users?id=539a335c-4e42-47be-9b2e-4dde9977fece
 Content-Type: application/json
 
 

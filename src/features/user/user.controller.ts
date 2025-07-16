@@ -1,4 +1,4 @@
-import { Body, Controller, Post, Get, Query } from '@nestjs/common';
+import { Body, Controller, Post, Get, Query, Delete } from '@nestjs/common';
 import { CreateUserDto } from './dtos/user-create.dto';
 import { IUserService } from './interfaces/user-service.interface';
 import { UserResponseDto } from './dtos/user-response.dto';
@@ -17,5 +17,10 @@ export class UserController {
   @Get('users')
   async search(@Query() searchUser: UserSearchDto) {
     return await this.userService.search(searchUser);
+  }
+
+  @Delete('users')
+  async delete(@Query('id') id: string): Promise<void> {
+    return await this.userService.delete(id);
   }
 }
