@@ -45,7 +45,6 @@ run_tests:
   only:
     - merge_requests
     - main
-    - master
 
 build_docker_image:
   stage: build
