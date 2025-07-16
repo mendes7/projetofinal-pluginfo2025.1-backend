@@ -3,6 +3,7 @@ import { IUserService } from './interfaces/user-service.interface';
 import { IUserRepository } from './interfaces/user-repository.interface';
 import { UserResponseDto } from './dtos/user-response.dto';
 import { CreateUserDto } from './dtos/user-create.dto';
+import { UserSearchDto } from './dtos/user-search.dto';
 
 @Injectable()
 export class UserService implements IUserService {
@@ -16,15 +17,22 @@ export class UserService implements IUserService {
     return this.userRepository.create(data);
   }
 
-  async getAll(): Promise<UserResponseDto[]> {
-    return this.userRepository.findAll();
-  }
-
-  async getByEmail(email: string): Promise<UserResponseDto | null> {
-    const user = await this.userRepository.findByEmail(email);
-    if (!user) {
-      throw new ConflictException(`User with email ${email} not found`);
+  async search(searchUser: UserSearchDto) {
+    const { id, email } = searchUser;
+    if (id) {
+      const user = await this.userRepository.findById(id);
+      if (user) {
+        return [user];
+      }
+      return [];
     }
-    return user;
+    if (email) {
+      const user = await this.userRepository.findByEmail(email);
+      if (user) {
+        return [user];
+      }
+      return [];
+    }
+    return this.userRepository.findAll();
   }
 }

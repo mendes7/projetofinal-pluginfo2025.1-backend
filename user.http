@@ -10,6 +10,11 @@ content-type: application/json
   "age": 30
 }
 
-### Get all users
+### /users                  Get all users
+### /users?id=1             get by id
+### /users?email=exemplo    get by email
 
-GET http://localhost:3333/users
+GET http://localhost:3333/users?email=testusesr@example.com
+Content-Type: application/json
+
+

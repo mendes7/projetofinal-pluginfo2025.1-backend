@@ -15,6 +15,13 @@ export class PrismaUserRepository implements IUserRepository {
     });
   }
 
+  async findById(id: string): Promise<UserResponseDto | null> {
+    return await this.prisma.user.findUnique({
+      where: { id },
+      select: SAFE_USER_SELECT,
+    });
+  }
+
   async findAll(): Promise<UserResponseDto[]> {
     return await this.prisma.user.findMany({
       select: SAFE_USER_SELECT,
