@@ -4,6 +4,7 @@ import { IUserRepository } from './interfaces/user-repository.interface';
 import { UserResponseDto } from './dtos/user-response.dto';
 import { CreateUserDto } from './dtos/user-create.dto';
 import { UserSearchDto } from './dtos/user-search.dto';
+import { hash } from 'bcrypt';
 
 @Injectable()
 export class UserService implements IUserService {
@@ -14,7 +15,11 @@ export class UserService implements IUserService {
     if (existing) {
       throw new ConflictException('Email already exists');
     }
-    return this.userRepository.create(data);
+    const hashedPassword = await hash(data.password, 10);
+    return this.userRepository.create({
+      ...data,
+      password: hashedPassword,
+    });
   }
 
   async search(searchUser: UserSearchDto) {

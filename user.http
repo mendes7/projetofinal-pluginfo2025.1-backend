@@ -18,7 +18,7 @@ GET http://localhost:3333/users
 Content-Type: application/json
 
 ### /users?id=1             delete by id
-DELETE http://localhost:3333/users?id=539a335c-4e42-47be-9b2e-4dde9977fece
+DELETE http://localhost:3333/users?id=9214ebcb-4755-4045-8c17-54d420d569bd
 Content-Type: application/json
 
 
