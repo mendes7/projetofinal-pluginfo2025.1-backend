@@ -15,6 +15,13 @@ export class PrismaUserRepository implements IUserRepository {
     });
   }
 
+  async findById(id: string): Promise<UserResponseDto | null> {
+    return await this.prisma.user.findUnique({
+      where: { id },
+      select: SAFE_USER_SELECT,
+    });
+  }
+
   async findAll(): Promise<UserResponseDto[]> {
     return await this.prisma.user.findMany({
       select: SAFE_USER_SELECT,
@@ -25,6 +32,23 @@ export class PrismaUserRepository implements IUserRepository {
     return this.prisma.user.findUnique({
       where: { email },
       select: SAFE_USER_SELECT,
+    });
+  }
+
+  async update(
+    id: string,
+    data: Prisma.UserUpdateInput,
+  ): Promise<UserResponseDto> {
+    return await this.prisma.user.update({
+      where: { id },
+      data,
+      select: SAFE_USER_SELECT,
+    });
+  }
+
+  async delete(id: string): Promise<void> {
+    await this.prisma.user.delete({
+      where: { id },
     });
   }
 }
