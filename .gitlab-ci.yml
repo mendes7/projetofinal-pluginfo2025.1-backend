@@ -67,4 +67,5 @@ docker-build:
     - docker tag $DOCKER_TAG $DOCKER_IMAGE:latest
     - docker push $DOCKER_IMAGE:latest
   only:
+    - merge_requests
     - main
