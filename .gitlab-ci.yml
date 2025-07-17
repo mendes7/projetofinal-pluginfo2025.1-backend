@@ -29,11 +29,6 @@ services:
       POSTGRES_PASSWORD: '$POSTGRES_PASSWORD'
       POSTGRES_DB: '$POSTGRES_DB'
       POSTGRES_HOST_AUTH_METHOD: scram-sha-256
-    healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U $POSTGRES_USER -d $POSTGRES_DB']
-      interval: 5s
-      timeout: 5s
-      retries: 5
 
 install_dependencies:
   stage: install
