@@ -1,62 +1,70 @@
 stages:
-  - install
   - test
   - build
+  - docker
 
 variables:
+  NODE_ENV: test
   NODE_VERSION: '22'
-  POSTGRES_IMAGE: 'postgres:17.5'
-  APP_IMAGE: '$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA'
+  DOCKER_IMAGE: registry.gitlab.com/projetofinalpluginfo2025.1/backend
+  CI: 'true'
 
-cache:
-  key:
-    files:
-      - package-lock.json
-    prefix: ${CI_COMMIT_REF_SLUG}
-  paths:
-    - node_modules/
-
-services:
-  - docker:20.10-dind
-  - postgres:17.5
-
-install_dependencies:
-  stage: install
-  image: node:${NODE_VERSION}-alpine
-  script:
-    - npm ci
-  artifacts:
+.default-node:
+  image: node:${NODE_VERSION}
+  cache:
     paths:
       - node_modules/
-  only:
-    - merge_requests
-    - main
+  before_script:
+    - echo "DATABASE_URL=$DATABASE_URL" > .env
+    - npm ci
+    - npx prisma generate
 
-run_tests:
+test:
+  extends: .default-node
   stage: test
-  image: node:${NODE_VERSION}-alpine
+  services:
+    - name: postgres:17.5
+      alias: postgres
   variables:
-    DATABASE_URL: 'postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}'
+    POSTGRES_HOST: postgres
+    POSTGRES_PORT: 5432
+    POSTGRES_USER: $POSTGRES_USER
+    POSTGRES_PASSWORD: $POSTGRES_PASSWORD
+    POSTGRES_DB: $POSTGRES_DB
   script:
+    - npx prisma migrate deploy
     - npm run test
     - npm run test:e2e
-  dependencies:
-    - install_dependencies
   only:
     - merge_requests
     - main
 
-build_docker_image:
+build:
+  extends: .default-node
   stage: build
-  image: docker:20.10
-  services:
-    - docker:20.10-dind
-  variables:
-    DOCKER_BUILDKIT: '1'
-  before_script:
-    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
   script:
-    - docker build --pull -t $APP_IMAGE .
-    - docker push $APP_IMAGE
+    - npm run build
+  artifacts:
+    paths:
+      - dist/
+  only:
+    - merge_requests
+    - main
+
+docker-build:
+  stage: docker
+  image: docker:26.0.1
+  services:
+    - docker:26.0.1-dind
+  variables:
+    DOCKER_TLS_CERTDIR: ''
+    DOCKER_TAG: $DOCKER_IMAGE:$CI_COMMIT_SHORT_SHA
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
+  script:
+    - docker build -t $DOCKER_TAG .
+    - docker push $DOCKER_TAG
+    - docker tag $DOCKER_TAG $DOCKER_IMAGE:latest
+    - docker push $DOCKER_IMAGE:latest
   only:
     - main
