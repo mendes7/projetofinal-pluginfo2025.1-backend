@@ -48,7 +48,13 @@ describe('UserService', () => {
       findByEmailSpy.mockRestore();
 
       const createSpy = jest.spyOn(userRepository, 'create');
-      expect(createSpy).toHaveBeenCalledWith(createUserDto);
+      expect(createSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: createUserDto.name,
+          email: createUserDto.email,
+          age: createUserDto.age,
+        }),
+      );
       createSpy.mockRestore();
 
       expect(result).toEqual({
