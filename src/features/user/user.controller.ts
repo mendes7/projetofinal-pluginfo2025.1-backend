@@ -13,27 +13,27 @@ import { UserResponseDto } from './dtos/user-response.dto';
 import { UserSearchDto } from './dtos/user-search.dto';
 import { UpdateUserDto } from './dtos/user-update.dto';
 
-@Controller()
+@Controller('users')
 export class UserController {
-  constructor(private userService: IUserService) {}
+  constructor(private readonly userService: IUserService) {}
 
-  @Post('users')
+  @Post()
   async create(@Body() body: CreateUserDto): Promise<UserResponseDto> {
     const user = await this.userService.create(body);
     return user;
   }
 
-  @Get('users')
+  @Get()
   async search(@Query() searchUser: UserSearchDto) {
     return await this.userService.search(searchUser);
   }
 
-  @Delete('users')
+  @Delete()
   async delete(@Query('id') id: string): Promise<void> {
     return await this.userService.delete(id);
   }
 
-  @Patch('users')
+  @Patch()
   async update(
     @Query('id') id: string,
     @Body() body: UpdateUserDto,
