@@ -5,7 +5,7 @@ content-type: application/json
 {
   "name": "Test User",
   "email": "testuser@example.com",
-  "password": "securePassword123",
+  "password": "Password123",
   "age": 30
 }
 
