@@ -1,0 +1,12 @@
+### Login
+POST http://localhost:3333/auth/login
+content-type: application/json
+
+{
+  "email": "testuser@example.com",
+  "password": "Password123"
+}
+
+### Profile
+GET http://localhost:3333/auth/profile
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6InRlc3R1c2VyQGV4YW1wbGUuY29tIiwiaWQiOiIwNWM0YzlkNy0zNDFhLTQ3ZmMtYjQ3NC03NzI3NmQyZTZmZGMiLCJyb2xlIjoiRVZFTlRfT1dORVIiLCJpYXQiOjE3NTI5NDY0OTEsImV4cCI6MTc1MzAzMjg5MX0.skkJ7r1uHriT1wRumJiebu6a1fcFYPzXK-v_6JcK5XM
