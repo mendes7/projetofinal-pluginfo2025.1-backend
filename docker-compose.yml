@@ -1,6 +1,6 @@
 services:
   postgres:
-    image: postgres:17.5
+    image: postgres:16
     container_name: postgres_container_nest
     env_file:
       - .env.docker
@@ -24,6 +24,9 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+    volumes:
+      - .:/app
+      - /app/node_modules
 
 volumes:
   apinest_data:
