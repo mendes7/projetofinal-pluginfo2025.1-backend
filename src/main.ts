@@ -4,11 +4,18 @@ import { AppModule } from './app.module';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, {
-    cors: {
-      origin: 'http://localhost:3333',
-      methods: ['GET', 'POST', 'PUT', 'DELETE'],
-    },
+  const app = await NestFactory.create(AppModule);
+
+  const allowedOrigins = [
+    'http://localhost:3333',
+    process.env.FRONTEND_URL,
+  ].filter(Boolean);
+
+  app.enableCors({
+    origin: allowedOrigins.length ? allowedOrigins : false,
+    methods: ['GET', 'POST', 'PATCH', 'DELETE'],
+    credentials: true,
+    allowedHeaders: ['Content-Type', 'Authorization'],
   });
 
   const config = new DocumentBuilder()

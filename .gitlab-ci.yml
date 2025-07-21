@@ -15,7 +15,6 @@ variables:
     paths:
       - node_modules/
   before_script:
-    - echo "DATABASE_URL=$DATABASE_URL" > .env
     - npm ci
     - npx prisma generate
 
@@ -23,14 +22,15 @@ test:
   extends: .default-node
   stage: test
   services:
-    - name: postgres:17.5
+    - name: postgres:16
       alias: postgres
   variables:
     POSTGRES_HOST: postgres
     POSTGRES_PORT: 5432
-    POSTGRES_USER: $POSTGRES_USER
-    POSTGRES_PASSWORD: $POSTGRES_PASSWORD
-    POSTGRES_DB: $POSTGRES_DB
+    POSTGRES_USER: postgres
+    POSTGRES_PASSWORD: postgres
+    POSTGRES_DB: test_db
+    DATABASE_URL: 'postgresql://postgres:postgres@postgres:5432/test_db?schema=public'
   script:
     - npx prisma migrate deploy
     - npm run test
@@ -59,10 +59,11 @@ docker-build:
   variables:
     DOCKER_TLS_CERTDIR: ''
     DOCKER_TAG: $DOCKER_IMAGE:$CI_COMMIT_SHORT_SHA
+    NODE_ENV: production
   before_script:
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
   script:
-    - docker build -t $DOCKER_TAG .
+    - docker build --no-cache --build-arg NODE_ENV=production -t $DOCKER_TAG .
     - docker push $DOCKER_TAG
     - docker tag $DOCKER_TAG $DOCKER_IMAGE:latest
     - docker push $DOCKER_IMAGE:latest
