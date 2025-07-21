@@ -2,6 +2,7 @@ import { Test } from '@nestjs/testing';
 import { UserController } from './user.controller';
 import { IUserService } from './interfaces/user-service.interface';
 import { CreateUserDto } from './dtos/user-create.dto';
+import { AuthUserDto } from '../auth/dtos/auth-response.dto';
 
 describe('UserController', () => {
   let userController: UserController;
@@ -39,7 +40,13 @@ describe('UserController', () => {
         password: 'password123',
       };
 
-      const result = await userController.create(createUserDto);
+      const requestingUser = {
+        user: {
+          role: 'ADMIN',
+        } as AuthUserDto,
+      };
+
+      const result = await userController.create(createUserDto, requestingUser);
 
       expect(result).toEqual({
         id: '1',
@@ -49,7 +56,10 @@ describe('UserController', () => {
         role: 'EVENT_OWNER',
       });
       const createSpy = jest.spyOn(userService, 'create');
-      expect(createSpy).toHaveBeenCalledWith(createUserDto);
+      expect(createSpy).toHaveBeenCalledWith(
+        createUserDto,
+        requestingUser.user,
+      );
       createSpy.mockRestore();
     });
   });

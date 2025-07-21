@@ -3,6 +3,7 @@ import { UserService } from './user.service';
 import { IUserRepository } from './interfaces/user-repository.interface';
 import { CreateUserDto } from './dtos/user-create.dto';
 import { ConflictException } from '@nestjs/common';
+import { AuthUserDto } from '../auth/dtos/auth-response.dto';
 
 describe('UserService', () => {
   let userService: UserService;
@@ -41,7 +42,11 @@ describe('UserService', () => {
         password: 'password123',
       };
 
-      const result = await userService.create(createUserDto);
+      const requestingUser = {
+        role: 'ADMIN',
+      } as AuthUserDto;
+
+      const result = await userService.create(createUserDto, requestingUser);
 
       const findByEmailSpy = jest.spyOn(userRepository, 'findByEmail');
       expect(findByEmailSpy).toHaveBeenCalledWith(createUserDto.email);
@@ -82,9 +87,13 @@ describe('UserService', () => {
         password: 'password123',
       };
 
-      await expect(userService.create(createUserDto)).rejects.toThrow(
-        ConflictException,
-      );
+      const requestingUser = {
+        role: 'ADMIN',
+      } as AuthUserDto;
+
+      await expect(
+        userService.create(createUserDto, requestingUser),
+      ).rejects.toThrow(ConflictException);
     });
   });
 });
