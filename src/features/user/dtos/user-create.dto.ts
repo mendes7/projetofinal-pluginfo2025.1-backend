@@ -1,5 +1,14 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsEmail, IsInt, Min } from 'class-validator';
+import {
+  IsNotEmpty,
+  IsEmail,
+  IsInt,
+  Min,
+  IsString,
+  MinLength,
+  MaxLength,
+  Matches,
+} from 'class-validator';
 
 export class CreateUserDto {
   @ApiProperty({
@@ -16,6 +25,7 @@ export class CreateUserDto {
     required: true,
   })
   @IsEmail()
+  @IsNotEmpty()
   email: string;
 
   @ApiProperty({
@@ -26,13 +36,21 @@ export class CreateUserDto {
   })
   @IsInt()
   @Min(0)
+  @IsNotEmpty()
   age: number;
 
   @ApiProperty({
-    description: 'User password',
-    example: 'Password123@',
+    description: 'User password (min 8 chars, at least 1 letter and 1 number)',
+    example: 'Password123',
     minLength: 8,
+    maxLength: 32,
     required: true,
+  })
+  @IsString()
+  @MinLength(8)
+  @MaxLength(32)
+  @Matches(/(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,}$/, {
+    message: 'Password must contain at least 1 letter and 1 number',
   })
   @IsNotEmpty()
   password: string;

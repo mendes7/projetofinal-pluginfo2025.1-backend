@@ -55,7 +55,3 @@ export const SAFE_USER_SELECT = {
   age: true,
   role: true,
 } satisfies Prisma.UserSelect;
-
-export type SafeUser = Prisma.UserGetPayload<{
-  select: typeof SAFE_USER_SELECT;
-}>;
