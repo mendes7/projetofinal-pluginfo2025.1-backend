@@ -20,12 +20,12 @@ export class UserService implements IUserService {
     data: CreateUserDto,
     requestingUser: { role: string },
   ): Promise<UserResponseDto> {
+    if (requestingUser.role !== 'ADMIN') {
+      throw new ForbiddenException('You are not authorized to create a user');
+    }
     const existing = await this.userRepository.findByEmail(data.email);
     if (existing) {
       throw new ConflictException('Email already exists');
-    }
-    if (requestingUser.role !== 'ADMIN') {
-      throw new ForbiddenException('You are not authorized to create a user');
     }
     const hashedPassword = await hash(data.password, 10);
     return this.userRepository.create({
@@ -58,14 +58,14 @@ export class UserService implements IUserService {
     requestingUser: { id: string; role: string },
     data: UpdateUserDto,
   ): Promise<UserResponseDto> {
-    const user = await this.userRepository.findById(id);
-    if (!user) {
-      throw new NotFoundException('User not found');
-    }
     if (requestingUser.id !== id && requestingUser.role !== 'ADMIN') {
       throw new ForbiddenException(
         'You are not authorized to update this user',
       );
+    }
+    const user = await this.userRepository.findById(id);
+    if (!user) {
+      throw new NotFoundException('User not found');
     }
     if (data.password) {
       data.password = await hash(data.password, 10);
@@ -77,14 +77,14 @@ export class UserService implements IUserService {
     id: string,
     requestingUser: { id: string; role: string },
   ): Promise<void> {
-    const user = await this.userRepository.findById(id);
-    if (!user) {
-      throw new NotFoundException('User not found');
-    }
     if (requestingUser.id !== id && requestingUser.role !== 'ADMIN') {
       throw new ForbiddenException(
         'You are not authorized to delete this user',
       );
+    }
+    const user = await this.userRepository.findById(id);
+    if (!user) {
+      throw new NotFoundException('User not found');
     }
     await this.userRepository.delete(id);
   }

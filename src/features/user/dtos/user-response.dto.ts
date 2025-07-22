@@ -1,20 +1,7 @@
-import { ApiExtraModels, ApiProperty } from '@nestjs/swagger';
+import { ApiProperty } from '@nestjs/swagger';
 import { IsNotEmpty, IsEmail, IsInt, Min, IsUUID } from 'class-validator';
 import { Prisma } from '@prisma/client';
 
-export const SAFE_USER_SELECT = {
-  id: true,
-  name: true,
-  email: true,
-  age: true,
-  role: true,
-} satisfies Prisma.UserSelect;
-
-export type SafeUser = Prisma.UserGetPayload<{
-  select: typeof SAFE_USER_SELECT;
-}>;
-
-@ApiExtraModels(UserResponseDto)
 export class UserResponseDto {
   @ApiProperty({
     description: 'User unique ID (UUID)',
@@ -27,14 +14,14 @@ export class UserResponseDto {
 
   @ApiProperty({
     description: 'User full name',
-    example: 'João Silva',
+    example: 'User Example',
   })
   @IsNotEmpty()
   name: string;
 
   @ApiProperty({
     description: 'User valid email address',
-    example: 'joao.silva@exemplo.com',
+    example: 'user.example@exemplo.com',
   })
   @IsEmail()
   email: string;
@@ -60,3 +47,11 @@ export class UserResponseDto {
     Object.assign(this, partial);
   }
 }
+
+export const SAFE_USER_SELECT = {
+  id: true,
+  name: true,
+  email: true,
+  age: true,
+  role: true,
+} satisfies Prisma.UserSelect;
