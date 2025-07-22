@@ -1,11 +1,4 @@
-import {
-  IsEmail,
-  IsOptional,
-  IsString,
-  IsUUID,
-  MaxLength,
-  MinLength,
-} from 'class-validator';
+import { IsEmail, IsOptional, IsUUID } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
 export class UserSearchDto {
@@ -19,14 +12,6 @@ export class UserSearchDto {
   id?: string;
 
   @ApiPropertyOptional({
-    description: 'User name (partial matches allowed)',
-    example: 'User Example',
-  })
-  @IsOptional()
-  @IsString()
-  name?: string;
-
-  @ApiPropertyOptional({
     description: 'User email (exact match required)',
     example: 'user@example.com',
     format: 'email',
@@ -34,16 +19,4 @@ export class UserSearchDto {
   @IsOptional()
   @IsEmail()
   email?: string;
-
-  @ApiPropertyOptional({
-    description: 'User state (2-letter abbreviation)',
-    example: 'BA',
-    minLength: 2,
-    maxLength: 2,
-  })
-  @IsOptional()
-  @MinLength(2)
-  @MaxLength(2)
-  @IsString()
-  state?: string;
 }
