@@ -25,10 +25,8 @@ async function seedAdmin() {
       role: UserRole.ADMIN,
     },
   });
-  console.log('Admin user has been created or already exists.');
 }
 
-// Wrapper function to handle execution and cleanup
 async function main() {
   try {
     await seedAdmin();
@@ -40,5 +38,4 @@ async function main() {
   }
 }
 
-// Execute the main function
 main();
