@@ -54,4 +54,12 @@ export class CreateUserDto {
   })
   @IsNotEmpty()
   password: string;
+
+  @ApiProperty({
+    description: 'Url of image',
+    example: 'https://avatars.githubusercontent.com/u/1021906?s=280&v=4',
+    required: true,
+  })
+  @IsString()
+  image: string;
 }
