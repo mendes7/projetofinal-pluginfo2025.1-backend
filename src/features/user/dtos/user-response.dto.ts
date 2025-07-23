@@ -43,6 +43,14 @@ export class UserResponseDto {
   @IsNotEmpty()
   role: string;
 
+  @ApiProperty({
+    description: 'Url of image',
+    example: 'https://avatars.githubusercontent.com/u/1021906?s=280&v=4',
+    required: true,
+  })
+  @IsNotEmpty()
+  image: string;
+
   constructor(partial: Partial<UserResponseDto>) {
     Object.assign(this, partial);
   }
@@ -54,4 +62,5 @@ export const SAFE_USER_SELECT = {
   email: true,
   age: true,
   role: true,
+  image: true,
 } satisfies Prisma.UserSelect;

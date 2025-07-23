@@ -21,6 +21,8 @@ describe('UserController', () => {
               email: 'test@example.com',
               age: 25,
               role: 'EVENT_OWNER',
+              image:
+                'https://avatars.githubusercontent.com/u/1021906?s=280&v=4',
             }),
           },
         },
@@ -38,6 +40,7 @@ describe('UserController', () => {
         email: 'test@example.com',
         age: 25,
         password: 'password123',
+        image: 'https://avatars.githubusercontent.com/u/1021906?s=280&v=4',
       };
 
       const requestingUser = {
@@ -54,6 +57,7 @@ describe('UserController', () => {
         email: 'test@example.com',
         age: 25,
         role: 'EVENT_OWNER',
+        image: 'https://avatars.githubusercontent.com/u/1021906?s=280&v=4',
       });
       const createSpy = jest.spyOn(userService, 'create');
       expect(createSpy).toHaveBeenCalledWith(
