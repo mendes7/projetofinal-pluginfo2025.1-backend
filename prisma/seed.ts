@@ -23,6 +23,7 @@ async function seedAdmin() {
       password: hashedPassword,
       age: 30,
       role: UserRole.ADMIN,
+      image: 'https://avatars.githubusercontent.com/u/1021906?s=280&v=4',
     },
   });
 }

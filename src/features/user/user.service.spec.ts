@@ -22,6 +22,8 @@ describe('UserService', () => {
               email: 'test@example.com',
               age: 25,
               role: 'EVENT_OWNER',
+              image:
+                'https://avatars.githubusercontent.com/u/1021906?s=280&v=4',
             }),
             findByEmail: jest.fn().mockResolvedValue(null),
           },
@@ -40,6 +42,7 @@ describe('UserService', () => {
         email: 'test@example.com',
         age: 25,
         password: 'password123',
+        image: 'https://avatars.githubusercontent.com/u/1021906?s=280&v=4',
       };
 
       const requestingUser = {
@@ -68,6 +71,7 @@ describe('UserService', () => {
         email: 'test@example.com',
         age: 25,
         role: 'EVENT_OWNER',
+        image: 'https://avatars.githubusercontent.com/u/1021906?s=280&v=4',
       });
     });
 
@@ -78,6 +82,7 @@ describe('UserService', () => {
         email: 'existing@example.com',
         age: 30,
         role: 'EVENT_OWNER',
+        image: 'https://avatars.githubusercontent.com/u/1021906?s=280&v=4',
       });
 
       const createUserDto: CreateUserDto = {
@@ -85,6 +90,7 @@ describe('UserService', () => {
         email: 'existing@example.com',
         age: 25,
         password: 'password123',
+        image: 'https://avatars.githubusercontent.com/u/1021906?s=280&v=4',
       };
 
       const requestingUser = {

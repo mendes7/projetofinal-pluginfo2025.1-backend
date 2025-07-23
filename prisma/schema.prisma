@@ -15,6 +15,7 @@ model User {
   age       Int
   password  String
   role      UserRole @default(EVENT_OWNER)
+  image     String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
