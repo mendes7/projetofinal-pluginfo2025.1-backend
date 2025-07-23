@@ -63,11 +63,10 @@ else
   fi
 fi
 
-# Seed (opcional - descomente se necessário)
 if [ "$RUN_SEED" = "true" ]; then
   echo "Running seeds..."
-  npx prisma db seed
+  node dist/prisma/seed.js
 fi
 
 echo "Starting application..."
-exec node dist/main.js
+exec node dist/src/main.js
