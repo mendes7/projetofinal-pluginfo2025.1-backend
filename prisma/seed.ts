@@ -32,10 +32,15 @@ async function main() {
     await seedAdmin();
     await prisma.$disconnect();
   } catch (error) {
-    console.error('An error occurred during the seeding process:', error);
+    process.stderr.write(
+      `An error occurred during the seeding process: ${error}\n`,
+    );
     await prisma.$disconnect();
     process.exit(1);
   }
 }
 
-main();
+main().catch((error) => {
+  process.stderr.write(`Unhandled error in main: ${error}\n`);
+  process.exit(1);
+});
