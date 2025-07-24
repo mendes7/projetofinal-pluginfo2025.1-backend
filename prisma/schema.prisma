@@ -18,9 +18,26 @@ model User {
   image     String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  events    Event[]
 }
 
 enum UserRole {
   ADMIN
   EVENT_OWNER
+}
+
+model Event {
+  id           String   @id @default(uuid())
+  name         String
+  date         DateTime
+  image        String
+  description  String
+  ticketType   String
+  ticketNumber Int
+  ticketPrice  Int
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  User   User   @relation(fields: [userId], references: [id])
+  userId String
 }
