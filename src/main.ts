@@ -2,8 +2,6 @@ import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
-import { ThrottlerGuard, ThrottlerStorageService } from '@nestjs/throttler';
-import { Reflector } from '@nestjs/core';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -32,13 +30,6 @@ async function bootstrap() {
   SwaggerModule.setup('api-docs', app, document);
 
   app.useGlobalPipes(new ValidationPipe());
-  app.useGlobalGuards(
-    new ThrottlerGuard(
-      [{ ttl: 60000, limit: 100 }],
-      app.get(ThrottlerStorageService),
-      app.get(Reflector),
-    ),
-  );
 
   await app.listen(process.env.PORT ?? 3333);
 }
