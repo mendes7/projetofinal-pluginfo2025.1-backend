@@ -65,16 +65,34 @@ export class AuthController {
   }
 
   @Post('request-reset')
-  @ApiOperation({ summary: 'Request password reset' })
-  @ApiBody({ type: RequestPasswordResetDto })
+  @ApiOperation({
+    summary: 'Request password reset',
+    description:
+      'Sends a reset link to the email if it exists. For security reasons, always returns success even if email is not registered.',
+  })
+  @ApiBody({
+    type: RequestPasswordResetDto,
+    description: 'Email address to send reset instructions',
+  })
   @ApiResponse({
     status: 200,
-    description: 'If the email exists, a reset link will be sent',
+    description:
+      'If the email exists, a reset link will be sent. Response is always successful to prevent email enumeration.',
+    schema: {
+      example: {
+        success: true,
+        message:
+          'If this email is registered, you will receive a reset link shortly',
+      },
+    },
   })
+  @ApiResponses.BadRequest()
   async requestReset(@Body() requestResetDto: RequestPasswordResetDto) {
     await this.authService.requestPasswordReset(requestResetDto.email);
     return {
-      message: 'If this email is registered, you will receive a reset link',
+      success: true,
+      message:
+        'If this email is registered, you will receive a reset link shortly',
     };
   }
 
@@ -88,10 +106,7 @@ export class AuthController {
       example: { message: 'Password reset successfully' },
     },
   })
-  @ApiResponse({
-    status: 400,
-    description: 'Invalid token or password requirements not met',
-  })
+  @ApiResponses.BadRequest()
   async resetPassword(@Body() data: ResetPasswordDto) {
     await this.authService.resetPassword(data.token, data.newPassword);
     return { message: 'Password successfully reset' };

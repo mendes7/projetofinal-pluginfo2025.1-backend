@@ -1,7 +1,6 @@
-import { IsEmail, IsNotEmpty } from 'class-validator';
+import { IsEmailField } from 'src/common/decorators/email.decorator';
 
 export class RequestPasswordResetDto {
-  @IsEmail()
-  @IsNotEmpty()
+  @IsEmailField()
   email: string;
 }

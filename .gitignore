@@ -38,6 +38,7 @@ lerna-debug.log*
 # development tools
 docker-compose.override.yml
 README-DEV.md
+http.dev
 
 # dotenv environment variable files
 .env
