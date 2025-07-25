@@ -1,5 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
+import { CreateAttractionDto } from './create-attraction.dto';
+import { Attraction } from '@prisma/client';
 
 export class ResponseEventDto {
   @ApiProperty({
@@ -17,7 +19,7 @@ export class ResponseEventDto {
   @Type(() => Date)
   @ApiProperty({
     description: 'The date of the event (YYYY-MM-DD)',
-    example: '2026-04-14',
+    example: '2025-10-28T20:00:00.000Z',
   })
   date: Date;
 
@@ -52,10 +54,11 @@ export class ResponseEventDto {
   category: string;
 
   @ApiProperty({
-    description: 'The attraction of the event',
-    example: 'Michael Jackson show',
+    description: 'The attractions of the event',
+    type: [CreateAttractionDto],
+    example: [{ name: 'Michael Jackson' }, { name: 'Sabrina Carpenter' }],
   })
-  attraction: string;
+  attractions: Attraction[];
 
   @ApiProperty({
     description: 'The ticket type of the event',
@@ -91,7 +94,7 @@ export const SAFE_EVENT_SELECT = {
   cep: true,
   addressNumber: true,
   category: true,
-  attraction: true,
+  attractions: true,
   ticketType: true,
   ticketNumber: true,
   ticketPrice: true,

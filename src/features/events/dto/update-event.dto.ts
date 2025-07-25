@@ -14,7 +14,7 @@ export class UpdateEventDto extends PartialType(CreateEventDto) {
 
   @ApiPropertyOptional({
     description: 'Date of the event',
-    example: '2026-04-14',
+    example: '2025-10-28T20:00:00.000Z',
   })
   @Type(() => Date)
   @IsDate()
