@@ -1,0 +1,19 @@
+### Create event
+
+POST http://localhost:3333/events
+content-type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6InRlc3R1c2VyQGV4YW1wbGUuY29tIiwiaWQiOiJiMDkzOTYyMy01MGM1LTQ5MmYtOGM5My1mZTNlZWExYjNlOTIiLCJyb2xlIjoiRVZFTlRfT1dORVIiLCJpYXQiOjE3NTM0MDE3NzEsImV4cCI6MTc1MzQ4ODE3MX0.5CoybMf1QNUev65SBrxCUJ6_NwJGDhznEDYdCnPXPF4
+
+{
+    "name": "Show de Comédia com Afonso Padilha",
+    "date": "2025-10-28",
+    "image": "https://exemplo.com/imagem_do_show.jpg",
+    "description": "Uma noite de muitas risadas com um dos maiores comediantes do Brasil.",
+    "category": "Stand-up Comedy",
+    "ticketType": "Pista",
+    "ticketNumber": 200,
+    "ticketPrice": 50,
+    "cep": "40301-155",
+    "addressNumber": 123,
+    "attraction": "Afonso Padilha"
+}

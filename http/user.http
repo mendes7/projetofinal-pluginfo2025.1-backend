@@ -1,11 +1,13 @@
 ### Create user
 POST http://localhost:3333/users
 content-type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImFkbWluQGluZm9qci5jb20iLCJpZCI6IjJiM2M2ZjExLTNkOGEtNDMzZC05MWQzLWVkOTIwNTQ4NzI4NiIsInJvbGUiOiJBRE1JTiIsImlhdCI6MTc1MzQwMTYzNiwiZXhwIjoxNzUzNDg4MDM2fQ.WYaz-sr0HUUMREfAWy81mMFzOoiAevydNEo050tWxok
 
 {
   "name": "Test User",
   "email": "testuser@example.com",
   "password": "Password123",
+  "image": "https://exemplo.com/imagem_do_show.jpg",
   "age": 30
 }
 

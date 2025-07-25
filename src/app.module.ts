@@ -8,6 +8,7 @@ import { AuthModule } from './features/auth/auth.module';
 import { HealthModule } from './modules/health/health.module';
 import { MailModule } from './modules/mail/mail.module';
 import { MailService } from './modules/mail/mail.service';
+import { EventsModule } from './features/events/events.module';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { MailService } from './modules/mail/mail.service';
     HealthModule,
     UserModule,
     AuthModule,
+    EventsModule,
     MailModule,
   ],
   providers: [
