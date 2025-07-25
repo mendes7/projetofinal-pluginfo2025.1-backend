@@ -73,8 +73,11 @@ export class PrismaEventRepository implements IEventRepository {
   }
 
   async delete(id: string): Promise<void> {
-    await this.prisma.event.delete({
-      where: { id },
+    await this.prisma.$transaction(async (tx) => {
+      await tx.attraction.deleteMany({
+        where: { eventId: id },
+      });
+      await tx.event.delete({ where: { id } });
     });
   }
 }
