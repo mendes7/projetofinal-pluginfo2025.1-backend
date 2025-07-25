@@ -21,4 +21,36 @@ export class PrismaAuthRepository implements IAuthRepository {
       select: AUTH_USER_SELECT,
     });
   }
+
+  async createResetToken(data: {
+    email: string;
+    token: string;
+    expiresAt: Date;
+  }) {
+    await this.prisma.passwordResetToken.create({ data });
+  }
+
+  async deleteResetTokensByEmail(email: string) {
+    await this.prisma.passwordResetToken.deleteMany({ where: { email } });
+  }
+
+  async findPasswordResetToken(token: string) {
+    return this.prisma.passwordResetToken.findUnique({
+      where: { token },
+      select: { email: true, expiresAt: true },
+    });
+  }
+
+  async updatePassword(email: string, newPassword: string) {
+    await this.prisma.user.update({
+      where: { email },
+      data: { password: newPassword },
+    });
+  }
+
+  async invalidateToken(token: string): Promise<void> {
+    await this.prisma.passwordResetToken.delete({
+      where: { token },
+    });
+  }
 }

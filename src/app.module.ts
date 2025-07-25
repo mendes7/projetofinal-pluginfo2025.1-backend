@@ -6,6 +6,8 @@ import { ConfigModule } from '@nestjs/config';
 import { DatabaseModule } from './database/database.module';
 import { AuthModule } from './features/auth/auth.module';
 import { HealthModule } from './modules/health/health.module';
+import { MailModule } from './modules/mail/mail.module';
+import { MailService } from './modules/mail/mail.service';
 
 @Module({
   imports: [
@@ -29,6 +31,7 @@ import { HealthModule } from './modules/health/health.module';
       provide: APP_GUARD,
       useClass: ThrottlerGuard,
     },
+    MailService,
   ],
 })
 export class AppModule {}

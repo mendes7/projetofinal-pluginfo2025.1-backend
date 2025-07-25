@@ -21,6 +21,8 @@ import { AuthGuard } from '@nestjs/passport';
 import { IAuthService } from './interfaces/auth-service.interface';
 import { LoginDto } from './dtos/auth-login.dto';
 import { AuthUserDto, LoginResponseDto } from './dtos/auth-response.dto';
+import { RequestPasswordResetDto } from './dtos/request-password-reset.dto';
+import { ResetPasswordDto } from './dtos/reset-password.dto';
 
 @ApiTags('Authentication')
 @Controller('auth')
@@ -60,5 +62,38 @@ export class AuthController {
   @ApiResponses.Forbidden()
   getProfile(@Request() req: { user: AuthUserDto }) {
     return req.user;
+  }
+
+  @Post('request-reset')
+  @ApiOperation({ summary: 'Request password reset' })
+  @ApiBody({ type: RequestPasswordResetDto })
+  @ApiResponse({
+    status: 200,
+    description: 'If the email exists, a reset link will be sent',
+  })
+  async requestReset(@Body() requestResetDto: RequestPasswordResetDto) {
+    await this.authService.requestPasswordReset(requestResetDto.email);
+    return {
+      message: 'If this email is registered, you will receive a reset link',
+    };
+  }
+
+  @Post('reset-password')
+  @ApiOperation({ summary: 'Reset password using token' })
+  @ApiBody({ type: ResetPasswordDto })
+  @ApiResponse({
+    status: 200,
+    description: 'Password reset successfully',
+    schema: {
+      example: { message: 'Password reset successfully' },
+    },
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Invalid token or password requirements not met',
+  })
+  async resetPassword(@Body() data: ResetPasswordDto) {
+    await this.authService.resetPassword(data.token, data.newPassword);
+    return { message: 'Password successfully reset' };
   }
 }
