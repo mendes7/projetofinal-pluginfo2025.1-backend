@@ -1,0 +1,75 @@
+import { PrismaService } from 'src/database/prisma.service';
+import { IEventRepository } from '../interface/event-repository.interface';
+import { Injectable } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
+import { ResponseEventDto, SAFE_EVENT_SELECT } from '../dto/response-event.dto';
+
+@Injectable()
+export class PrismaEventRepository implements IEventRepository {
+  constructor(private prisma: PrismaService) {}
+
+  async create(data: Prisma.EventCreateInput): Promise<ResponseEventDto> {
+    return await this.prisma.event.create({
+      data,
+      select: SAFE_EVENT_SELECT,
+    });
+  }
+
+  async findAll(): Promise<ResponseEventDto[]> {
+    return await this.prisma.event.findMany({
+      select: SAFE_EVENT_SELECT,
+    });
+  }
+
+  async findById(id: string): Promise<ResponseEventDto | null> {
+    return await this.prisma.event.findUnique({
+      where: { id },
+      select: SAFE_EVENT_SELECT,
+    });
+  }
+
+  async findByName(name: string): Promise<ResponseEventDto[]> {
+    return await this.prisma.event.findMany({
+      where: { name: { contains: name } },
+      select: SAFE_EVENT_SELECT,
+    });
+  }
+
+  async findByDate(date: Date): Promise<ResponseEventDto[]> {
+    return await this.prisma.event.findMany({
+      where: { date },
+      select: SAFE_EVENT_SELECT,
+    });
+  }
+
+  async findByCategory(category: string): Promise<ResponseEventDto[]> {
+    return await this.prisma.event.findMany({
+      where: { category },
+      select: SAFE_EVENT_SELECT,
+    });
+  }
+
+  async findByUserId(userId: string): Promise<ResponseEventDto[]> {
+    return await this.prisma.event.findMany({
+      where: { User: { id: userId } },
+      select: SAFE_EVENT_SELECT,
+    });
+  }
+
+  async update(
+    id: string,
+    data: Prisma.EventUpdateInput,
+  ): Promise<ResponseEventDto> {
+    return await this.prisma.event.update({
+      where: { id },
+      data,
+      select: SAFE_EVENT_SELECT,
+    });
+  }
+
+  async delete(id: string): Promise<void> {
+    await this.prisma.event.delete({
+      where: { id },
+    });
+  }
+}

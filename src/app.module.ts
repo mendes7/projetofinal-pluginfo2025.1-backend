@@ -4,6 +4,7 @@ import { ConfigModule } from '@nestjs/config';
 import { DatabaseModule } from './database/database.module';
 import { AuthModule } from './features/auth/auth.module';
 import { HealthModule } from './health/database.module';
+import { EventsModule } from './features/events/events.module';
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { HealthModule } from './health/database.module';
     HealthModule,
     UserModule,
     AuthModule,
+    EventsModule,
   ],
 })
 export class AppModule {}
