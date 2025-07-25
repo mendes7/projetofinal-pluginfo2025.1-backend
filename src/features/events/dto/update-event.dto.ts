@@ -1,0 +1,95 @@
+import { ApiPropertyOptional, PartialType } from '@nestjs/swagger';
+import { CreateEventDto } from './create-event.dto';
+import { IsDate, IsNumber, IsOptional, IsString, IsUrl } from 'class-validator';
+import { Type } from 'class-transformer';
+
+export class UpdateEventDto extends PartialType(CreateEventDto) {
+  @ApiPropertyOptional({
+    description: 'Name of the event',
+    example: 'Event Name',
+  })
+  @IsString()
+  @IsOptional()
+  name?: string;
+
+  @ApiPropertyOptional({
+    description: 'Date of the event',
+    example: '2026-04-14',
+  })
+  @Type(() => Date)
+  @IsDate()
+  @IsOptional()
+  date?: Date;
+
+  @ApiPropertyOptional({
+    description: 'Image of the event',
+    example: 'https://example.com/image.jpg',
+  })
+  @IsUrl()
+  @IsOptional()
+  image?: string;
+
+  @ApiPropertyOptional({
+    description: 'Description of the event',
+    example: 'This is a description of the event',
+  })
+  @IsString()
+  @IsOptional()
+  description?: string;
+
+  @ApiPropertyOptional({
+    description: 'CEP of the event',
+    example: '40390740',
+  })
+  @IsString()
+  @IsOptional()
+  cep?: string;
+
+  @ApiPropertyOptional({
+    description: 'Address number',
+    example: 100,
+  })
+  @IsNumber()
+  @IsOptional()
+  addressNumber?: number;
+
+  @ApiPropertyOptional({
+    description: 'Category of the event',
+    example: 'Standup Comedy',
+  })
+  @IsString()
+  @IsOptional()
+  category?: string;
+
+  @ApiPropertyOptional({
+    description: 'Attraction of the event',
+    example: 'Michael Jackson show',
+  })
+  @IsString()
+  @IsOptional()
+  attraction?: string;
+
+  @ApiPropertyOptional({
+    description: 'Type of ticket',
+    example: 'Meia Entrada',
+  })
+  @IsString()
+  @IsOptional()
+  ticketType?: string;
+
+  @ApiPropertyOptional({
+    description: 'Number of tickets available',
+    example: 100,
+  })
+  @IsNumber()
+  @IsOptional()
+  ticketNumber?: number;
+
+  @ApiPropertyOptional({
+    description: 'Price of the ticket',
+    example: 100,
+  })
+  @IsNumber()
+  @IsOptional()
+  ticketPrice?: number;
+}

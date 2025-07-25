@@ -27,16 +27,20 @@ enum UserRole {
 }
 
 model Event {
-  id           String   @id @default(uuid())
-  name         String
-  date         DateTime
-  image        String
-  description  String
-  ticketType   String
-  ticketNumber Int
-  ticketPrice  Int
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id            String   @id @default(uuid())
+  name          String
+  date          DateTime
+  image         String
+  description   String
+  category      String
+  ticketType    String
+  ticketNumber  Int
+  ticketPrice   Int
+  cep           String
+  addressNumber Int
+  attraction    String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
   User   User   @relation(fields: [userId], references: [id])
   userId String
