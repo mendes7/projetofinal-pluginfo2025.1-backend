@@ -2,11 +2,11 @@
 
 POST http://localhost:3333/events
 content-type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6InRlc3R1c2VyQGV4YW1wbGUuY29tIiwiaWQiOiJiMDkzOTYyMy01MGM1LTQ5MmYtOGM5My1mZTNlZWExYjNlOTIiLCJyb2xlIjoiRVZFTlRfT1dORVIiLCJpYXQiOjE3NTM0MDE3NzEsImV4cCI6MTc1MzQ4ODE3MX0.5CoybMf1QNUev65SBrxCUJ6_NwJGDhznEDYdCnPXPF4
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6InVzZXJAZXhhbXBsZS5jb20iLCJpZCI6ImY5NzQ2NWUzLWM0YjktNDc0ZC1iZWQ2LTllZGVhNGMxNzcxZSIsInJvbGUiOiJFVkVOVF9PV05FUiIsImlhdCI6MTc1MzQ2MjA3MywiZXhwIjoxNzUzNDY1NjczfQ.rMMTLF4r8vonnJNq12H65fpb0zOLl8ZP4RxLLvo6uSA
 
 {
     "name": "Show de Comédia com Afonso Padilha",
-    "date": "2025-10-28",
+    "date": "2025-10-28T20:00:00.000Z",
     "image": "https://exemplo.com/imagem_do_show.jpg",
     "description": "Uma noite de muitas risadas com um dos maiores comediantes do Brasil.",
     "category": "Stand-up Comedy",
@@ -15,5 +15,41 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6InRlc3R1c
     "ticketPrice": 50,
     "cep": "40301-155",
     "addressNumber": 123,
-    "attraction": "Afonso Padilha"
+    "attractions": [
+        {"name": "Michael Jackson"}, 
+        {"name": "Emicida"}
+        ]
 }
+
+
+### UPDATE EVENT
+PATCH  http://localhost:3333/events?id=474f287e-d047-4ef0-ad46-86ff13d22f79
+content-type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6InVzZXJAZXhhbXBsZS5jb20iLCJpZCI6ImY5NzQ2NWUzLWM0YjktNDc0ZC1iZWQ2LTllZGVhNGMxNzcxZSIsInJvbGUiOiJFVkVOVF9PV05FUiIsImlhdCI6MTc1MzQ2MjA3MywiZXhwIjoxNzUzNDY1NjczfQ.rMMTLF4r8vonnJNq12H65fpb0zOLl8ZP4RxLLvo6uSA
+
+{
+    "name": "Show de Musica - Festival de verão",
+    "date": "2025-10-28T20:00:00.000Z",
+    "image": "https://exemplo.com/imagem_do_show.jpg",
+    "description": "Uma noite de muitas risadas com um dos maiores comediantes do Brasil.",
+    "category": "Show Musical",
+    "ticketType": "Pista",
+    "ticketNumber": 200,
+    "ticketPrice": 50,
+    "cep": "40301-155",
+    "addressNumber": 123,
+    "attractions": [
+        {"name": "Chester Bennington"}, 
+        {"name": "Taylor Swift"},
+        {"name": "Sabrina Carpenter"}
+        ]
+}
+
+### Delete event
+DELETE   http://localhost:3333/events?id=474f287e-d047-4ef0-ad46-86ff13d22f79
+content-type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6InVzZXJAZXhhbXBsZS5jb20iLCJpZCI6ImY5NzQ2NWUzLWM0YjktNDc0ZC1iZWQ2LTllZGVhNGMxNzcxZSIsInJvbGUiOiJFVkVOVF9PV05FUiIsImlhdCI6MTc1MzQ2MjA3MywiZXhwIjoxNzUzNDY1NjczfQ.rMMTLF4r8vonnJNq12H65fpb0zOLl8ZP4RxLLvo6uSA
+
+### Get events
+GET http://localhost:3333/events
+Content-Type: application/json

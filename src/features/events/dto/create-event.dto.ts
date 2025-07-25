@@ -1,6 +1,16 @@
-import { IsNotEmpty, IsString, IsDate, IsNumber, IsUrl } from 'class-validator';
+import {
+  IsNotEmpty,
+  IsString,
+  IsDate,
+  IsNumber,
+  IsUrl,
+  IsArray,
+  ValidateNested,
+  ArrayMinSize,
+} from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
+import { CreateAttractionDto } from './create-attraction.dto';
 
 export class CreateEventDto {
   @IsNotEmpty()
@@ -16,7 +26,7 @@ export class CreateEventDto {
   @IsDate()
   @ApiProperty({
     description: 'The date of the event (YYYY-MM-DD)',
-    example: '2026-04-14',
+    example: '2025-10-28T20:00:00.000Z',
   })
   date: Date;
 
@@ -61,12 +71,16 @@ export class CreateEventDto {
   category: string;
 
   @IsNotEmpty()
-  @IsString()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @ArrayMinSize(1)
+  @Type(() => CreateAttractionDto)
   @ApiProperty({
-    description: 'The attraction of the event',
-    example: 'Michael Jackson show',
+    description: 'The attractions of the event',
+    type: [CreateAttractionDto],
+    example: [{ name: 'Michael Jackson' }, { name: 'Sabrina Carpenter' }],
   })
-  attraction: string;
+  attractions: CreateAttractionDto[];
 
   @IsNotEmpty()
   @IsString()

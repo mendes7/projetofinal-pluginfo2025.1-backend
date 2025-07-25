@@ -19,12 +19,12 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  events    Event[]
+  events      Event[]
   resetTokens PasswordResetToken[]
 }
 
 model Event {
-  id            String   @id @default(uuid())
+  id            String       @id @default(uuid())
   name          String
   date          DateTime
   image         String
@@ -35,12 +35,22 @@ model Event {
   ticketPrice   Int
   cep           String
   addressNumber Int
-  attraction    String
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  attractions   Attraction[]
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
 
   User   User   @relation(fields: [userId], references: [id])
   userId String
+}
+
+model Attraction {
+  id        String   @id @default(uuid())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  event   Event  @relation(fields: [eventId], references: [id])
+  eventId String
 }
 
 model PasswordResetToken {
@@ -56,5 +66,3 @@ enum UserRole {
   ADMIN
   EVENT_OWNER
 }
-
-

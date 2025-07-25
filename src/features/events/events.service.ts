@@ -18,12 +18,16 @@ export class EventsService implements IEventService {
     createEventDto: CreateEventDto,
     userId: string,
   ): Promise<ResponseEventDto> {
+    const { attractions, ...eventData } = createEventDto;
     const event = await this.eventRepository.create({
-      ...createEventDto,
+      ...eventData,
       User: {
         connect: {
           id: userId,
         },
+      },
+      attractions: {
+        create: attractions,
       },
     });
     return event;
