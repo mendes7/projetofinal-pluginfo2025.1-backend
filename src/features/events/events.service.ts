@@ -16,14 +16,17 @@ export class EventsService implements IEventService {
 
   async create(
     createEventDto: CreateEventDto,
-    userId: string,
+    loggedUser: { id: string; role: string },
   ): Promise<ResponseEventDto> {
+    if (loggedUser.role !== 'EVENT_OWNER') {
+      throw new ForbiddenException('You are not allowed to create an event');
+    }
     const { attractions, ...eventData } = createEventDto;
     const event = await this.eventRepository.create({
       ...eventData,
       User: {
         connect: {
-          id: userId,
+          id: loggedUser.id,
         },
       },
       attractions: {
@@ -82,24 +85,30 @@ export class EventsService implements IEventService {
   async update(
     id: string,
     updateEventDto: UpdateEventDto,
-    userId: string,
+    loggedUser: { id: string; role: string },
   ): Promise<ResponseEventDto> {
+    if (loggedUser.role !== 'EVENT_OWNER') {
+      throw new ForbiddenException('You are not allowed to update this event');
+    }
     const event = await this.eventRepository.findById(id);
     if (!event) {
       throw new NotFoundException('Event not found');
     }
-    if (event.userId !== userId) {
+    if (event.userId !== loggedUser.id) {
       throw new ForbiddenException('You are not allowed to update this event');
     }
     return await this.eventRepository.update(id, updateEventDto);
   }
 
-  async delete(id: string, userId: string): Promise<void> {
+  async delete(
+    id: string,
+    loggedUser: { id: string; role: string },
+  ): Promise<void> {
     const event = await this.eventRepository.findById(id);
     if (!event) {
       throw new NotFoundException('Event not found');
     }
-    if (event.userId !== userId) {
+    if (event.userId !== loggedUser.id) {
       throw new ForbiddenException('You are not allowed to delete this event');
     }
     await this.eventRepository.delete(id);
