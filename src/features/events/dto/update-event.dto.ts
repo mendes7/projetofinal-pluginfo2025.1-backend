@@ -1,7 +1,17 @@
 import { ApiPropertyOptional, PartialType } from '@nestjs/swagger';
 import { CreateEventDto } from './create-event.dto';
-import { IsDate, IsNumber, IsOptional, IsString, IsUrl } from 'class-validator';
+import {
+  IsArray,
+  ArrayMinSize,
+  IsDate,
+  IsNumber,
+  IsOptional,
+  IsString,
+  IsUrl,
+  ValidateNested,
+} from 'class-validator';
 import { Type } from 'class-transformer';
+import { CreateAttractionDto } from './create-attraction.dto';
 
 export class UpdateEventDto extends PartialType(CreateEventDto) {
   @ApiPropertyOptional({
@@ -54,6 +64,7 @@ export class UpdateEventDto extends PartialType(CreateEventDto) {
   addressNumber?: number;
 
   @ApiPropertyOptional({
+    required: false,
     description: 'Category of the event',
     example: 'Standup Comedy',
   })
@@ -63,11 +74,15 @@ export class UpdateEventDto extends PartialType(CreateEventDto) {
 
   @ApiPropertyOptional({
     description: 'Attraction of the event',
-    example: 'Michael Jackson show',
+    type: [CreateAttractionDto],
+    example: [{ name: 'Michael Jackson' }, { name: 'Sabrina Carpenter' }],
   })
-  @IsString()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @ArrayMinSize(1)
+  @Type(() => CreateAttractionDto)
   @IsOptional()
-  attraction?: string;
+  attractions?: CreateAttractionDto[];
 
   @ApiPropertyOptional({
     description: 'Type of ticket',
