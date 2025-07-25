@@ -3,6 +3,7 @@ import { IEventRepository } from '../interface/event-repository.interface';
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { ResponseEventDto, SAFE_EVENT_SELECT } from '../dto/response-event.dto';
+import { UpdateEventDto } from '../dto/update-event.dto';
 
 @Injectable()
 export class PrismaEventRepository implements IEventRepository {
@@ -56,13 +57,17 @@ export class PrismaEventRepository implements IEventRepository {
     });
   }
 
-  async update(
-    id: string,
-    data: Prisma.EventUpdateInput,
-  ): Promise<ResponseEventDto> {
+  async update(id: string, data: UpdateEventDto): Promise<ResponseEventDto> {
+    const { attractions, ...eventData } = data;
     return await this.prisma.event.update({
       where: { id },
-      data,
+      data: {
+        ...eventData,
+        attractions: {
+          deleteMany: {},
+          create: attractions,
+        },
+      },
       select: SAFE_EVENT_SELECT,
     });
   }

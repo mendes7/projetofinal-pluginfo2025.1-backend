@@ -22,7 +22,7 @@ export class SearchEventDto {
 
   @ApiPropertyOptional({
     description: 'Event date',
-    example: '2026-04-14',
+    example: '2025-10-28T20:00:00.000Z',
   })
   @Type(() => Date)
   @IsDate()
