@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Prisma } from '@prisma/client';
 import { IsJWT } from 'class-validator';
+import { IsEmailField } from '../../../common/decorators/email.decorator';
 
 export class LoginResponseDto {
   @ApiProperty({
@@ -19,11 +20,7 @@ export class AuthUserDto {
   })
   id: string;
 
-  @ApiProperty({
-    description: 'User email address',
-    example: 'user@example.com',
-    format: 'email',
-  })
+  @IsEmailField()
   email: string;
 
   @ApiProperty({

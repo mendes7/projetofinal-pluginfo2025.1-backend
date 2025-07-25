@@ -23,6 +23,7 @@ import { IEventService } from './interface/event-service.interface';
 import { AuthGuard } from '@nestjs/passport';
 import { ResponseEventDto } from './dto/response-event.dto';
 import { SearchEventDto } from './dto/search-event.dto';
+import { ApiResponses } from 'src/common/swagger/api-responses';
 
 @ApiBearerAuth()
 @ApiTags('Events')
@@ -39,10 +40,10 @@ export class EventsController {
     description: 'Event created successfully',
     type: ResponseEventDto,
   })
-  @ApiResponse({ status: 400, description: 'Bad Request' })
-  @ApiResponse({ status: 401, description: 'Unauthorized' })
-  @ApiResponse({ status: 403, description: 'Forbidden' })
-  @ApiResponse({ status: 404, description: 'Not Found' })
+  @ApiResponses.BadRequest()
+  @ApiResponses.Unauthorized()
+  @ApiResponses.Forbidden()
+  @ApiResponses.NotFound()
   create(
     @Body() createEventDto: CreateEventDto,
     @Request() req: { user: { id: string } },
@@ -58,9 +59,9 @@ export class EventsController {
     description: 'Events found successfully',
     type: [ResponseEventDto],
   })
-  @ApiResponse({ status: 400, description: 'Bad Request' })
-  @ApiResponse({ status: 401, description: 'Unauthorized' })
-  @ApiResponse({ status: 404, description: 'Not Found' })
+  @ApiResponses.BadRequest()
+  @ApiResponses.Unauthorized()
+  @ApiResponses.NotFound()
   search(@Query() searchEventDto: SearchEventDto) {
     return this.eventsService.search(searchEventDto);
   }
@@ -75,10 +76,10 @@ export class EventsController {
     description: 'Event updated successfully',
     type: ResponseEventDto,
   })
-  @ApiResponse({ status: 400, description: 'Bad Request' })
-  @ApiResponse({ status: 401, description: 'Unauthorized' })
-  @ApiResponse({ status: 403, description: 'Forbidden' })
-  @ApiResponse({ status: 404, description: 'Not Found' })
+  @ApiResponses.BadRequest()
+  @ApiResponses.Unauthorized()
+  @ApiResponses.Forbidden()
+  @ApiResponses.NotFound()
   update(
     @Query('id') id: string,
     @Body() updateEventDto: UpdateEventDto,
@@ -92,10 +93,10 @@ export class EventsController {
   @ApiOperation({ summary: 'Delete an event' })
   @ApiQuery({ name: 'id', type: String })
   @ApiResponse({ status: 200, description: 'Event deleted successfully' })
-  @ApiResponse({ status: 400, description: 'Bad Request' })
-  @ApiResponse({ status: 401, description: 'Unauthorized' })
-  @ApiResponse({ status: 403, description: 'Forbidden' })
-  @ApiResponse({ status: 404, description: 'Not Found' })
+  @ApiResponses.BadRequest()
+  @ApiResponses.Unauthorized()
+  @ApiResponses.Forbidden()
+  @ApiResponses.NotFound()
   delete(@Query('id') id: string, @Request() req: { user: { id: string } }) {
     return this.eventsService.delete(id, req.user.id);
   }
