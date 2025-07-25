@@ -24,6 +24,7 @@ import { AuthGuard } from '@nestjs/passport';
 import { ResponseEventDto } from './dto/response-event.dto';
 import { SearchEventDto } from './dto/search-event.dto';
 import { ApiResponses } from 'src/common/swagger/api-responses';
+import { AuthUserDto } from '../auth/dtos/auth-response.dto';
 
 @ApiBearerAuth()
 @ApiTags('Events')
@@ -46,9 +47,10 @@ export class EventsController {
   @ApiResponses.NotFound()
   create(
     @Body() createEventDto: CreateEventDto,
-    @Request() req: { user: { id: string } },
+    @Request() req: { user: AuthUserDto },
   ) {
-    return this.eventsService.create(createEventDto, req.user.id);
+    const loggedUser = req.user;
+    return this.eventsService.create(createEventDto, loggedUser);
   }
 
   @Get()
@@ -83,9 +85,10 @@ export class EventsController {
   update(
     @Query('id') id: string,
     @Body() updateEventDto: UpdateEventDto,
-    @Request() req: { user: { id: string } },
+    @Request() req: { user: AuthUserDto },
   ) {
-    return this.eventsService.update(id, updateEventDto, req.user.id);
+    const loggedUser = req.user;
+    return this.eventsService.update(id, updateEventDto, loggedUser);
   }
 
   @UseGuards(AuthGuard('jwt'))
@@ -97,7 +100,11 @@ export class EventsController {
   @ApiResponses.Unauthorized()
   @ApiResponses.Forbidden()
   @ApiResponses.NotFound()
-  delete(@Query('id') id: string, @Request() req: { user: { id: string } }) {
-    return this.eventsService.delete(id, req.user.id);
+  delete(
+    @Query('id') id: string,
+    @Request() req: { user: { id: string; role: string } },
+  ) {
+    const loggedUser = req.user;
+    return this.eventsService.delete(id, loggedUser);
   }
 }
