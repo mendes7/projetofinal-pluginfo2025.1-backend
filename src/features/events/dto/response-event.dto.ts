@@ -48,6 +48,12 @@ export class ResponseEventDto {
   addressNumber: number;
 
   @ApiProperty({
+    description: 'The complement of the address',
+    example: 'Second floor',
+  })
+  complement?: string | null;
+
+  @ApiProperty({
     description: 'The category of the event',
     example: 'Stand-up Comedy',
   })
@@ -93,6 +99,7 @@ export const SAFE_EVENT_SELECT = {
   description: true,
   cep: true,
   addressNumber: true,
+  complement: true,
   category: true,
   attractions: true,
   ticketType: true,

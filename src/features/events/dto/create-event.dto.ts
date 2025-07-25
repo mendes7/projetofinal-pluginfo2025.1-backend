@@ -7,6 +7,7 @@ import {
   IsArray,
   ValidateNested,
   ArrayMinSize,
+  IsOptional,
 } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
@@ -61,6 +62,15 @@ export class CreateEventDto {
     example: 14,
   })
   addressNumber: number;
+
+  @IsOptional()
+  @IsString()
+  @ApiProperty({
+    required: false,
+    description: 'The complement of the address',
+    example: 'Second floor',
+  })
+  complement?: string;
 
   @IsNotEmpty()
   @IsString()
