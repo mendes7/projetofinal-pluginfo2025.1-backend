@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsNotEmpty, IsInt, Min, IsString } from 'class-validator';
-import { IsEmailField } from 'src/common/decorators/email.decorator';
-import { IsPassword } from 'src/common/decorators/password.decorator';
+import { IsEmailField } from '../../../common/decorators/email.decorator';
+import { IsPassword } from '../../../common/decorators/password.decorator';
 
 export class CreateUserDto {
   @ApiProperty({

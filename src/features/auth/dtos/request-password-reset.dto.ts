@@ -1,4 +1,4 @@
-import { IsEmailField } from 'src/common/decorators/email.decorator';
+import { IsEmailField } from '../../../common/decorators/email.decorator';
 
 export class RequestPasswordResetDto {
   @IsEmailField()

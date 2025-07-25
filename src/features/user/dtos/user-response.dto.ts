@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsNotEmpty, IsInt, Min, IsUUID } from 'class-validator';
 import { Prisma } from '@prisma/client';
-import { IsEmailField } from 'src/common/decorators/email.decorator';
+import { IsEmailField } from '../../../common/decorators/email.decorator';
 
 export class UserResponseDto {
   @ApiProperty({
