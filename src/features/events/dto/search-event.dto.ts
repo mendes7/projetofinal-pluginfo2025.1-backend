@@ -1,6 +1,12 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsString, IsUUID, IsOptional, IsDate } from 'class-validator';
+import {
+  IsString,
+  IsUUID,
+  IsOptional,
+  IsDate,
+  IsBoolean,
+} from 'class-validator';
 
 export class SearchEventDto {
   @ApiPropertyOptional({
@@ -52,4 +58,12 @@ export class SearchEventDto {
   @IsUUID(4, { message: 'Invalid UUID format' })
   @IsOptional()
   userId?: string;
+
+  @ApiPropertyOptional({
+    description: 'The active status of the event',
+    example: true,
+  })
+  @IsBoolean()
+  @IsOptional()
+  active?: boolean;
 }

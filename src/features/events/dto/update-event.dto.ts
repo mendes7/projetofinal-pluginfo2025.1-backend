@@ -9,6 +9,7 @@ import {
   IsString,
   IsUrl,
   ValidateNested,
+  IsBoolean,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { CreateAttractionDto } from './create-attraction.dto';
@@ -71,6 +72,15 @@ export class UpdateEventDto extends PartialType(CreateEventDto) {
   @IsString()
   @IsOptional()
   category?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  @ApiPropertyOptional({
+    required: false,
+    description: 'The active status of the event',
+    example: true,
+  })
+  active?: boolean;
 
   @ApiPropertyOptional({
     description: 'Attraction of the event',
