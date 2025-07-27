@@ -4,6 +4,7 @@ import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { ResponseEventDto, SAFE_EVENT_SELECT } from '../dto/response-event.dto';
 import { UpdateEventDto } from '../dto/update-event.dto';
+import { SearchEventDto } from '../dto/search-event.dto';
 
 @Injectable()
 export class PrismaEventRepository implements IEventRepository {
@@ -12,6 +13,25 @@ export class PrismaEventRepository implements IEventRepository {
   async create(data: Prisma.EventCreateInput): Promise<ResponseEventDto> {
     return await this.prisma.event.create({
       data,
+      select: SAFE_EVENT_SELECT,
+    });
+  }
+
+  async find(
+    whereClause: Partial<SearchEventDto>,
+  ): Promise<ResponseEventDto[]> {
+    const { name, userId, ...simpleFilters } = whereClause;
+    const where: Prisma.EventWhereInput = {
+      ...simpleFilters,
+    };
+    if (name) {
+      where.name = { contains: name, mode: 'insensitive' };
+    }
+    if (userId) {
+      where.User = { id: userId };
+    }
+    return await this.prisma.event.findMany({
+      where,
       select: SAFE_EVENT_SELECT,
     });
   }
