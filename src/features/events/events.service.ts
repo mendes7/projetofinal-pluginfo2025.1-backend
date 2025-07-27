@@ -37,7 +37,7 @@ export class EventsService implements IEventService {
   }
 
   async search(search: SearchEventDto): Promise<ResponseEventDto[]> {
-    const { id, name, date, category, userId } = search;
+    const { id, name, date, category, userId, active } = search;
     if (id) {
       const event = await this.eventRepository.findById(id);
       if (event) {
@@ -45,7 +45,13 @@ export class EventsService implements IEventService {
       }
       throw new NotFoundException('Event not found');
     }
-
+    if (active) {
+      const events = await this.eventRepository.findByActive(active);
+      if (events.length === 0) {
+        throw new NotFoundException('Events not found');
+      }
+      return events;
+    }
     if (name) {
       const event = await this.eventRepository.findByName(name);
       if (!event) {
@@ -53,7 +59,6 @@ export class EventsService implements IEventService {
       }
       return event;
     }
-
     if (date) {
       const event = await this.eventRepository.findByDate(date);
       if (event) {
