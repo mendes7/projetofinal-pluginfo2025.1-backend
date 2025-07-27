@@ -1,9 +1,13 @@
 import { UpdateEventDto } from '../dto/update-event.dto';
 import { ResponseEventDto } from '../dto/response-event.dto';
 import { Prisma } from '@prisma/client';
+import { SearchEventDto } from '../dto/search-event.dto';
 
 export abstract class IEventRepository {
   abstract create(event: Prisma.EventCreateInput): Promise<ResponseEventDto>;
+  abstract find(
+    whereClause: Partial<SearchEventDto>,
+  ): Promise<ResponseEventDto[]>;
   abstract findAll(): Promise<ResponseEventDto[]>;
   abstract findById(id: string): Promise<ResponseEventDto | null>;
   abstract findByName(name: string): Promise<ResponseEventDto[]>;
