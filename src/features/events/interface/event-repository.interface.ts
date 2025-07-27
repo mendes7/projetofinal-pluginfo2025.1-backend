@@ -10,6 +10,7 @@ export abstract class IEventRepository {
   abstract findByDate(date: Date): Promise<ResponseEventDto[]>;
   abstract findByCategory(category: string): Promise<ResponseEventDto[]>;
   abstract findByUserId(userId: string): Promise<ResponseEventDto[]>;
+  abstract findByActive(active: boolean): Promise<ResponseEventDto[]>;
   abstract update(id: string, event: UpdateEventDto): Promise<ResponseEventDto>;
   abstract delete(id: string): Promise<void>;
 }

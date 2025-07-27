@@ -57,6 +57,13 @@ export class PrismaEventRepository implements IEventRepository {
     });
   }
 
+  async findByActive(active: boolean): Promise<ResponseEventDto[]> {
+    return await this.prisma.event.findMany({
+      where: { active },
+      select: SAFE_EVENT_SELECT,
+    });
+  }
+
   async update(id: string, data: UpdateEventDto): Promise<ResponseEventDto> {
     const { attractions, ...eventData } = data;
     return await this.prisma.event.update({
