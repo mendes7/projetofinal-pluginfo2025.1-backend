@@ -44,13 +44,16 @@ export class EventsService implements IEventService {
       }
       return [event];
     }
-    const whereClause = Object.entries(search).reduce((acc, [key, value]) => {
-      if (key !== 'id' && value !== undefined && value !== null) {
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-        acc[key as keyof SearchEventDto] = value;
+    const whereClause: { [key: string]: any } = {};
+    for (const key in search) {
+      if (Object.prototype.hasOwnProperty.call(search, key)) {
+        const typedKey = key as keyof SearchEventDto;
+        const value = search[typedKey];
+        if (typedKey !== 'id' && value !== undefined && value !== null) {
+          whereClause[typedKey] = value;
+        }
       }
-      return acc;
-    }, {} as Partial<SearchEventDto>);
+    }
     const events = await this.eventRepository.find(whereClause);
     if (events.length === 0) {
       throw new NotFoundException('Events not found');
