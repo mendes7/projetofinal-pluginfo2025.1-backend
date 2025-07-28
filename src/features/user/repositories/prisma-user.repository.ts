@@ -8,9 +8,14 @@ import { UserResponseDto, SAFE_USER_SELECT } from '../dtos/user-response.dto';
 export class PrismaUserRepository implements IUserRepository {
   constructor(private prisma: PrismaService) {}
 
-  async create(data: Prisma.UserCreateInput): Promise<UserResponseDto> {
+  async create(
+    data: Prisma.UserCreateInput & { password: string },
+  ): Promise<UserResponseDto> {
     return await this.prisma.user.create({
-      data,
+      data: {
+        ...data,
+        password: data.password,
+      },
       select: SAFE_USER_SELECT,
     });
   }

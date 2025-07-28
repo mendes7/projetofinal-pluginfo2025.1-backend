@@ -4,17 +4,22 @@ import {
   ForbiddenException,
   ConflictException,
 } from '@nestjs/common';
+import { randomBytes } from 'crypto';
+import { hash } from 'bcrypt';
 import { IUserService } from './interfaces/user-service.interface';
 import { IUserRepository } from './interfaces/user-repository.interface';
 import { UserResponseDto } from './dtos/user-response.dto';
 import { CreateUserDto } from './dtos/user-create.dto';
 import { UserSearchDto } from './dtos/user-search.dto';
-import { hash } from 'bcrypt';
 import { UpdateUserDto } from './dtos/user-update.dto';
+import { MailService } from 'src/modules/mail/mail.service';
 
 @Injectable()
 export class UserService implements IUserService {
-  constructor(private userRepository: IUserRepository) {}
+  constructor(
+    private userRepository: IUserRepository,
+    private readonly mailService: MailService,
+  ) {}
 
   async create(
     data: CreateUserDto,
@@ -27,7 +32,9 @@ export class UserService implements IUserService {
     if (existing) {
       throw new ConflictException('Email already exists');
     }
-    const hashedPassword = await hash(data.password, 10);
+    const tempPassword = randomBytes(4).toString('hex');
+    const hashedPassword = await hash(tempPassword, 10);
+    await this.mailService.sendInitialPassword(data.email, tempPassword);
     return this.userRepository.create({
       ...data,
       password: hashedPassword,
