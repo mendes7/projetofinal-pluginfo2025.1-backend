@@ -14,19 +14,8 @@ import { EventsModule } from './features/events/events.module';
   imports: [
     ThrottlerModule.forRoot([
       {
-        name: 'default',
         ttl: 60000,
         limit: 100,
-      },
-      {
-        name: 'strict',
-        ttl: 60000,
-        limit: 5,
-      },
-      {
-        name: 'password-reset',
-        ttl: 3600000,
-        limit: 3,
       },
     ]),
     ConfigModule.forRoot({
