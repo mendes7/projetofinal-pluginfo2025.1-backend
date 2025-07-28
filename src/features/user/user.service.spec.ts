@@ -4,6 +4,11 @@ import { IUserRepository } from './interfaces/user-repository.interface';
 import { CreateUserDto } from './dtos/user-create.dto';
 import { ConflictException } from '@nestjs/common';
 import { AuthUserDto } from '../auth/dtos/auth-response.dto';
+import { MailService } from '../../modules/mail/mail.service';
+
+const mockMailService = {
+  sendInitialPassword: jest.fn().mockResolvedValue(true),
+};
 
 describe('UserService', () => {
   let userService: UserService;
@@ -13,6 +18,10 @@ describe('UserService', () => {
     const moduleRef = await Test.createTestingModule({
       providers: [
         UserService,
+        {
+          provide: MailService,
+          useValue: mockMailService,
+        },
         {
           provide: IUserRepository,
           useValue: {
@@ -41,7 +50,6 @@ describe('UserService', () => {
         name: 'Test User',
         email: 'test@example.com',
         age: 25,
-        password: 'password123',
         image: 'https://avatars.githubusercontent.com/u/1021906?s=280&v=4',
       };
 
@@ -50,6 +58,11 @@ describe('UserService', () => {
       } as AuthUserDto;
 
       const result = await userService.create(createUserDto, requestingUser);
+
+      expect(mockMailService.sendInitialPassword).toHaveBeenCalledWith(
+        createUserDto.email,
+        expect.any(String),
+      );
 
       const findByEmailSpy = jest.spyOn(userRepository, 'findByEmail');
       expect(findByEmailSpy).toHaveBeenCalledWith(createUserDto.email);
@@ -89,7 +102,6 @@ describe('UserService', () => {
         name: 'Test User',
         email: 'existing@example.com',
         age: 25,
-        password: 'password123',
         image: 'https://avatars.githubusercontent.com/u/1021906?s=280&v=4',
       };
 

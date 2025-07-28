@@ -77,18 +77,4 @@ export class AuthService implements IAuthService {
     await this.authRepository.updatePassword(resetToken.email, hashedPassword);
     await this.authRepository.invalidateToken(token);
   }
-
-  async sendInitialPassword(email: string): Promise<void> {
-    const user = await this.authRepository.findByEmail(email);
-    if (!user) {
-      throw new NotFoundException('Usuário não encontrado');
-    }
-
-    const tempPassword = randomBytes(4).toString('hex');
-    const hashedPassword = await hash(tempPassword, 10);
-
-    await this.authRepository.updatePassword(email, hashedPassword);
-
-    await this.mailService.sendInitialPassword(email, tempPassword);
-  }
 }

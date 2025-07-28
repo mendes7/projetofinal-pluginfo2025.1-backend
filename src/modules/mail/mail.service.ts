@@ -1,20 +1,26 @@
 import { Injectable } from '@nestjs/common';
-import { Resend } from 'resend';
+import { createTransport, Transporter } from 'nodemailer';
 
 @Injectable()
 export class MailService {
-  private resend: Resend;
+  private transporter: Transporter;
 
   constructor() {
-    this.resend = new Resend(process.env.RESEND_API_KEY);
+    this.transporter = createTransport({
+      service: 'gmail',
+      auth: {
+        user: process.env.GMAIL_USER,
+        pass: process.env.GMAIL_APP_PASSWORD,
+      },
+    });
   }
 
   async sendPasswordResetEmail(email: string, token: string) {
     const frontendUrl = process.env.FRONTEND_URL;
     const resetLink = `${frontendUrl}/reset-password?token=${token}`;
 
-    await this.resend.emails.send({
-      from: 'no-reply@resend.dev',
+    await this.transporter.sendMail({
+      from: '"FUSA Eventos" <fusa.eventos.mail@gmail.com>',
       to: email,
       subject: 'Redefinição de senha - FUSA Eventos',
       html: `
@@ -29,8 +35,8 @@ export class MailService {
   }
 
   async sendInitialPassword(email: string, password: string) {
-    await this.resend.emails.send({
-      from: 'no-reply@resend.dev',
+    await this.transporter.sendMail({
+      from: '"FUSA Eventos" <fusa.eventos.mail@gmail.com>',
       to: email,
       subject: 'Sua senha inicial - FUSA Eventos',
       html: `
