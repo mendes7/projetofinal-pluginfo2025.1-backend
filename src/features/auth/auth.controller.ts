@@ -66,7 +66,7 @@ export class AuthController {
   }
 
   @Post('request-reset')
-  @Throttle({ default: { limit: 3, ttl: 3600000 } })
+  @Throttle({ 'password-reset': { limit: 3, ttl: 3600000 } })
   @ApiOperation({
     summary: 'Request password reset',
     description:
