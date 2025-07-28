@@ -12,7 +12,7 @@ import { UserResponseDto } from './dtos/user-response.dto';
 import { CreateUserDto } from './dtos/user-create.dto';
 import { UserSearchDto } from './dtos/user-search.dto';
 import { UpdateUserDto } from './dtos/user-update.dto';
-import { MailService } from 'src/modules/mail/mail.service';
+import { MailService } from '../../modules/mail/mail.service';
 
 @Injectable()
 export class UserService implements IUserService {
