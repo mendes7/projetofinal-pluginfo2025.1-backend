@@ -5,7 +5,9 @@ import {
   IsArray,
   ValidateNested,
   IsString,
-  IsNumber,
+  ArrayMinSize,
+  IsInt,
+  Min,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty } from '@nestjs/swagger';
@@ -20,7 +22,8 @@ class OrderItemDto {
   eventId: string;
 
   @IsNotEmpty()
-  @IsNumber()
+  @IsInt()
+  @Min(1)
   @ApiProperty({
     description: 'The quantity of the tickets',
     example: 1,
@@ -56,7 +59,7 @@ export class CreateOrderDto {
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => OrderItemDto)
-  @IsNotEmpty()
+  @ArrayMinSize(1)
   @ApiProperty({
     description: 'The items of the order',
     type: [OrderItemDto],
