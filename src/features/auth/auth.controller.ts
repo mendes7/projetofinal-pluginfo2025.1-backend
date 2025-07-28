@@ -25,6 +25,7 @@ import { AuthUserDto, LoginResponseDto } from './dtos/auth-response.dto';
 import { RequestPasswordResetDto } from './dtos/request-password-reset.dto';
 import { ResetPasswordDto } from './dtos/reset-password.dto';
 import { SendInitialPasswordDto } from './dtos/initial-password.dto';
+import { Throttle } from '@nestjs/throttler';
 
 @ApiTags('Authentication')
 @Controller('auth')
@@ -67,6 +68,7 @@ export class AuthController {
   }
 
   @Post('request-reset')
+  @Throttle({ default: { limit: 3, ttl: 3600000 } })
   @ApiOperation({
     summary: 'Request password reset',
     description:

@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { PassportModule } from '@nestjs/passport';
 import { DatabaseModule } from 'src/database/database.module';
 import { AuthService } from './auth.service';
@@ -25,6 +26,13 @@ import { MailModule } from 'src/modules/mail/mail.module';
       }),
       inject: [ConfigService],
     }),
+    ThrottlerModule.forRoot([
+      {
+        name: 'request-reset',
+        ttl: 60 * 60 * 1000,
+        limit: 3,
+      },
+    ]),
   ],
   controllers: [AuthController],
   providers: [
