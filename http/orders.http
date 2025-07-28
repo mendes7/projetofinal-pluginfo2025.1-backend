@@ -1,0 +1,19 @@
+### Purchase test
+POST http://localhost:3333/order
+content-type: application/json
+
+{
+    "buyerName": "José da Silva",
+    "buyerEmail": "comprador.teste@email.com",
+    "buyerCPF": "12345678900",
+    "items": [
+    {
+        "eventId": "4f7681e6-6d39-4a56-86bd-2fd6369102ab",
+        "quantity": 2
+    },
+    {
+        "eventId": "a517df85-fe2d-4ccd-86b1-5d911e890424",
+        "quantity": 3
+    }
+    ]
+}

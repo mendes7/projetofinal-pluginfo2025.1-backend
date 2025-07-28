@@ -9,6 +9,7 @@ import { HealthModule } from './modules/health/health.module';
 import { MailModule } from './modules/mail/mail.module';
 import { MailService } from './modules/mail/mail.service';
 import { EventsModule } from './features/events/events.module';
+import { OrderModule } from './features/order/order.module';
 
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import { EventsModule } from './features/events/events.module';
     AuthModule,
     EventsModule,
     MailModule,
+    OrderModule,
   ],
   providers: [
     {
