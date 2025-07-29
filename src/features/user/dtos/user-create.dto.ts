@@ -1,7 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsNotEmpty, IsInt, Min, IsString } from 'class-validator';
 import { IsEmailField } from '../../../common/decorators/email.decorator';
-import { IsPassword } from '../../../common/decorators/password.decorator';
 
 export class CreateUserDto {
   @ApiProperty({
@@ -25,9 +24,6 @@ export class CreateUserDto {
   @Min(0)
   @IsNotEmpty()
   age: number;
-
-  @IsPassword()
-  password: string;
 
   @ApiProperty({
     description: 'Url of image',

@@ -39,7 +39,6 @@ describe('UserController', () => {
         name: 'Test User',
         email: 'test@example.com',
         age: 25,
-        password: 'password123',
         image: 'https://avatars.githubusercontent.com/u/1021906?s=280&v=4',
       };
 

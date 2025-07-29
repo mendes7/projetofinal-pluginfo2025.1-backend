@@ -5,7 +5,6 @@ import {
   Body,
   UseGuards,
   Request,
-  ForbiddenException,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
@@ -24,7 +23,6 @@ import { LoginDto } from './dtos/auth-login.dto';
 import { AuthUserDto, LoginResponseDto } from './dtos/auth-response.dto';
 import { RequestPasswordResetDto } from './dtos/request-password-reset.dto';
 import { ResetPasswordDto } from './dtos/reset-password.dto';
-import { SendInitialPasswordDto } from './dtos/initial-password.dto';
 
 @ApiTags('Authentication')
 @Controller('auth')
@@ -112,36 +110,5 @@ export class AuthController {
   async resetPassword(@Body() data: ResetPasswordDto) {
     await this.authService.resetPassword(data.token, data.newPassword);
     return { message: 'Password successfully reset' };
-  }
-
-  @ApiBearerAuth()
-  @UseGuards(AuthGuard('jwt'))
-  @Post('send-initial-password')
-  @ApiOperation({ summary: 'Send initial password to new user' })
-  @ApiBody({ type: SendInitialPasswordDto })
-  @ApiResponse({
-    status: 200,
-    description: 'Initial password sent by email',
-    schema: {
-      example: {
-        success: true,
-        message: 'Initial password sent by email',
-      },
-    },
-  })
-  @EntityApiResponses.UserNotFound()
-  async sendInitialPassword(
-    @Body() dto: SendInitialPasswordDto,
-    @Request() req: { user: AuthUserDto },
-  ) {
-    if (!req.user || req.user.role !== 'ADMIN') {
-      throw new ForbiddenException('Only admins can send initial passwords');
-    }
-
-    await this.authService.sendInitialPassword(dto.email);
-    return {
-      success: true,
-      message: 'Initial password sent by email',
-    };
   }
 }
