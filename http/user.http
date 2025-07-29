@@ -6,7 +6,6 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImFkbWluQ
 {
   "name": "Test User",
   "email": "user@example.com",
-  "password": "password123",
   "image": "https://exemplo.com/imagem_do_show.jpg",
   "age": 30
 }

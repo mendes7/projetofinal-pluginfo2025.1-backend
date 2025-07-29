@@ -8,8 +8,7 @@ async function bootstrap() {
 
   const allowedOrigins = [
     'http://localhost:3333',
-    'http://localhost:3000/',
-    'https://fusaeventos.vercel.app',
+    'http://localhost:3000',
     process.env.FRONTEND_URL,
   ].filter(Boolean);
 
@@ -35,6 +34,9 @@ async function bootstrap() {
       whitelist: true,
       forbidNonWhitelisted: true,
       transform: true,
+      transformOptions: {
+        enableImplicitConversion: true,
+      },
     }),
   );
 
