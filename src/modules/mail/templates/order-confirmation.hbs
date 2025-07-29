@@ -1,0 +1,47 @@
+<h1>Obrigado por sua compra, {{order.buyerName}}!</h1>
+<p>Seu pedido #{{order.id}}
+  (realizado em
+  {{order.createdAt}}) foi confirmado com sucesso.</p>
+
+<h2>Detalhes do Pedido</h2>
+<table
+  border='1'
+  cellpadding='5'
+  cellspacing='0'
+  style='width: 100%; border-collapse: collapse;'
+>
+  <thead>
+    <tr>
+      <th>Evento</th>
+      <th>Quantidade</th>
+      <th>Preço Unitário</th>
+      <th>Subtotal</th>
+    </tr>
+  </thead>
+  <tbody>
+    {{#each eventGroups}}
+      <tr>
+        <td>{{this.eventName}}</td>
+        <td>{{this.quantity}}</td>
+        <td>R$ {{this.ticketPrice}}</td>
+        <td>R$ {{this.subtotal}}</td>
+      </tr>
+    {{/each}}
+  </tbody>
+  <tfoot>
+    <tr>
+      <td colspan='3' style='text-align: right;'><strong>Total:</strong></td>
+      <td><strong>R$ {{totalAmount}}</strong></td>
+    </tr>
+  </tfoot>
+</table>
+
+<h2>Seus Ingressos</h2>
+<ul>
+  {{#each tickets}}
+    <li>{{this.event.name}}: {{this.code}}</li>
+  {{/each}}
+</ul>
+
+<p>Em caso de dúvidas, entre em contato conosco.</p>
+<p>Atenciosamente,<br />Equipe FUSA Eventos</p>

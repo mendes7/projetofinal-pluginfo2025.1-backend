@@ -2,14 +2,14 @@
 
 POST http://localhost:3333/events
 content-type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6InVzZXJAZXhhbXBsZS5jb20iLCJpZCI6ImI3NDVjY2UzLTI2NTctNGYxMi1iZjc1LTI1YmI1Yjg2MjgzMCIsInJvbGUiOiJFVkVOVF9PV05FUiIsImlhdCI6MTc1MzYzMzM5MywiZXhwIjoxNzUzNjM2OTkzfQ.Oer6NDBAQyGlmwuy7yAdo-t5TLBSkDpdbrRhKF7luT0
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6InVzZXJAZXhhbXBsZS5jb20iLCJpZCI6ImI3NDVjY2UzLTI2NTctNGYxMi1iZjc1LTI1YmI1Yjg2MjgzMCIsInJvbGUiOiJFVkVOVF9PV05FUiIsImlhdCI6MTc1Mzc5MzI0NywiZXhwIjoxNzUzNzk2ODQ3fQ.mWelOJj1_JwbVlYILWMl3LZIRVkLS2i2pQOTWjuNwI4
 
 {
     "name": "Show de Comédia com Afonso Padilha",
     "date": "2025-10-28T20:00:00.000Z",
     "image": "https://exemplo.com/imagem_do_show.jpg",
     "description": "Uma noite de muitas risadas com um dos maiores comediantes do Brasil.",
-    "category": "Stand-up Comedy",
+    "category": "Teatro",
     "ticketType": "Pista",
     "ticketNumber": 200,
     "ticketPrice": 50,
@@ -51,5 +51,5 @@ content-type: application/json
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6InVzZXJAZXhhbXBsZS5jb20iLCJpZCI6ImY5NzQ2NWUzLWM0YjktNDc0ZC1iZWQ2LTllZGVhNGMxNzcxZSIsInJvbGUiOiJFVkVOVF9PV05FUiIsImlhdCI6MTc1MzQ2MjA3MywiZXhwIjoxNzUzNDY1NjczfQ.rMMTLF4r8vonnJNq12H65fpb0zOLl8ZP4RxLLvo6uSA
 
 ### Get events
-GET http://localhost:3333/events
+GET http://localhost:3333/events?category=Teatro
 Content-Type: application/json

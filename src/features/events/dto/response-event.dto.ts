@@ -2,6 +2,13 @@ import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { CreateAttractionDto } from './create-attraction.dto';
 import { Attraction } from '@prisma/client';
+import { Decimal } from '@prisma/client/runtime/library';
+
+export class EventOwnerDto {
+  name: string;
+  email: string;
+  image: string;
+}
 
 export class ResponseEventDto {
   @ApiProperty({
@@ -86,15 +93,17 @@ export class ResponseEventDto {
 
   @ApiProperty({
     description: 'The ticket price of the event',
-    example: 100,
+    example: 30.99,
   })
-  ticketPrice: number;
+  ticketPrice: Decimal;
 
   @ApiProperty({
     description: 'The user id of the user that created the event',
     example: '123e4567-e89b-12d3-a456-426614174000',
   })
   userId: string;
+
+  User: EventOwnerDto;
 }
 
 export const SAFE_EVENT_SELECT = {
@@ -113,4 +122,11 @@ export const SAFE_EVENT_SELECT = {
   ticketNumber: true,
   ticketPrice: true,
   userId: true,
+  User: {
+    select: {
+      name: true,
+      image: true,
+      email: true,
+    },
+  },
 };
