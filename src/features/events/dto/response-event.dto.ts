@@ -3,6 +3,12 @@ import { Type } from 'class-transformer';
 import { CreateAttractionDto } from './create-attraction.dto';
 import { Attraction } from '@prisma/client';
 
+export class EventOwnerDto {
+  name: string;
+  email: string;
+  image: string;
+}
+
 export class ResponseEventDto {
   @ApiProperty({
     description: 'The id of the event',
@@ -95,6 +101,8 @@ export class ResponseEventDto {
     example: '123e4567-e89b-12d3-a456-426614174000',
   })
   userId: string;
+
+  User: EventOwnerDto;
 }
 
 export const SAFE_EVENT_SELECT = {
@@ -113,4 +121,11 @@ export const SAFE_EVENT_SELECT = {
   ticketNumber: true,
   ticketPrice: true,
   userId: true,
+  User: {
+    select: {
+      name: true,
+      image: true,
+      email: true,
+    },
+  },
 };
