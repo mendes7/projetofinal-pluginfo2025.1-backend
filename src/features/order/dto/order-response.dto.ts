@@ -7,6 +7,7 @@ import {
   IsString,
 } from 'class-validator';
 import { Prisma } from '@prisma/client';
+import { Decimal } from '@prisma/client/runtime/library';
 
 export class EventOrderResponseDto {
   @ApiProperty({
@@ -23,6 +24,12 @@ export class EventOrderResponseDto {
   @IsString()
   @IsNotEmpty()
   name: string;
+
+  @ApiProperty({
+    description: 'The ticket price of the event',
+    example: 30.99,
+  })
+  ticketPrice: Decimal;
 
   constructor(partial: Partial<EventOrderResponseDto>) {
     Object.assign(this, partial);
@@ -119,6 +126,7 @@ export const ORDER_WITH_TICKETS_AND_EVENTS_SELECT = {
         select: {
           id: true,
           name: true,
+          ticketPrice: true,
         },
       },
     },

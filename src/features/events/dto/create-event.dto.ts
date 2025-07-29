@@ -117,10 +117,10 @@ export class CreateEventDto {
   @TransformDecimal()
   @ApiProperty({
     description: 'The ticket price of the event (with 2 decimal places)',
-    example: 100.5,
+    example: 30.99,
     type: 'number',
     format: 'decimal',
-    minimum: 0.01,
+    minimum: 0.0,
   })
   ticketPrice: Decimal;
 }

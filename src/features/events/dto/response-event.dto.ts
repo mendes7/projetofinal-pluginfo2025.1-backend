@@ -93,7 +93,7 @@ export class ResponseEventDto {
 
   @ApiProperty({
     description: 'The ticket price of the event',
-    example: 100,
+    example: 30.99,
   })
   ticketPrice: Decimal;
 

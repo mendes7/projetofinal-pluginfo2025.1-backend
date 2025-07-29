@@ -5,6 +5,7 @@ import { PrismaOrderRepository } from './repositories/orders.repository';
 import { DatabaseModule } from 'src/database/database.module';
 import { IOrderService } from './interfaces/order-service.interface';
 import { IOrderRepository } from './interfaces/order-repository.interface';
+import { MailService } from 'src/modules/mail/mail.service';
 
 @Module({
   imports: [DatabaseModule],
@@ -18,6 +19,7 @@ import { IOrderRepository } from './interfaces/order-repository.interface';
       provide: IOrderRepository,
       useClass: PrismaOrderRepository,
     },
+    MailService,
   ],
 })
 export class OrderModule {}

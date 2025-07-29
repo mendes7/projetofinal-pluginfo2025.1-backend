@@ -113,7 +113,7 @@ export class UpdateEventDto extends PartialType(CreateEventDto) {
 
   @ApiPropertyOptional({
     description: 'Price of the ticket',
-    example: 100,
+    example: 30.99,
   })
   @IsNumber()
   @IsOptional()
