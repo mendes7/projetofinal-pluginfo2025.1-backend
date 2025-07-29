@@ -32,7 +32,7 @@ model Event {
   category      String
   ticketType    String
   ticketNumber  Int
-  ticketPrice   Int
+  ticketPrice   Decimal      @db.Decimal(6, 2)
   ticketSold    Int          @default(0)
   cep           String
   complement    String?

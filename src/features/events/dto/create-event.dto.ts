@@ -8,10 +8,14 @@ import {
   ValidateNested,
   ArrayMinSize,
   IsOptional,
+  Validate,
+  IsDecimal,
 } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { CreateAttractionDto } from './create-attraction.dto';
+import { Decimal } from '@prisma/client/runtime/library';
+import { TransformDecimal } from 'src/common/decorators/decimal.decorator';
 
 export class CreateEventDto {
   @IsNotEmpty()
@@ -109,10 +113,14 @@ export class CreateEventDto {
   ticketNumber: number;
 
   @IsNotEmpty()
-  @IsNumber()
+  @Validate(IsDecimal)
+  @TransformDecimal()
   @ApiProperty({
-    description: 'The ticket price of the event',
-    example: 100,
+    description: 'The ticket price of the event (with 2 decimal places)',
+    example: 100.5,
+    type: 'number',
+    format: 'decimal',
+    minimum: 0.01,
   })
-  ticketPrice: number;
+  ticketPrice: Decimal;
 }

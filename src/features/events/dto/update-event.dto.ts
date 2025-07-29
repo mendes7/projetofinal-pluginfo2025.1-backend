@@ -13,6 +13,7 @@ import {
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { CreateAttractionDto } from './create-attraction.dto';
+import { Decimal } from '@prisma/client/runtime/library';
 
 export class UpdateEventDto extends PartialType(CreateEventDto) {
   @ApiPropertyOptional({
@@ -116,5 +117,5 @@ export class UpdateEventDto extends PartialType(CreateEventDto) {
   })
   @IsNumber()
   @IsOptional()
-  ticketPrice?: number;
+  ticketPrice?: Decimal;
 }
