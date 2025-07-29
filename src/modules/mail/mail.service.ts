@@ -1,10 +1,16 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { createTransport, Transporter } from 'nodemailer';
 import { OrderResponseDto } from 'src/features/order/dto/order-response.dto';
+import * as handlebars from 'handlebars';
+import * as fs from 'fs';
+import * as path from 'path';
+import { OrderConfirmationData } from './interfaces/template-data.interface';
 
 @Injectable()
 export class MailService {
+  private readonly logger = new Logger(MailService.name);
   private transporter: Transporter;
+  private templateDir: string;
 
   constructor() {
     this.transporter = createTransport({
@@ -14,36 +20,61 @@ export class MailService {
         pass: process.env.GMAIL_APP_PASSWORD,
       },
     });
+
+    this.templateDir = path.join(
+      process.cwd(),
+      process.env.NODE_ENV === 'production' ? 'dist' : 'src',
+      'modules',
+      'mail',
+      'templates',
+    );
+
+    if (!fs.existsSync(this.templateDir)) {
+      throw new Error(`Templates directory not found at: ${this.templateDir}`);
+    }
+  }
+
+  private async loadTemplate<T>(
+    templateName: string,
+  ): Promise<handlebars.TemplateDelegate<T>> {
+    const templatePath = path.join(this.templateDir, templateName);
+
+    try {
+      const templateContent = await fs.promises.readFile(templatePath, 'utf8');
+      return handlebars.compile(templateContent);
+    } catch {
+      this.logger.error(`Failed to load template: ${templateName}`);
+      throw new Error(`Template loading failed: ${templateName}`);
+    }
   }
 
   async sendPasswordResetEmail(email: string, token: string) {
+    const template = await this.loadTemplate<{ resetLink: string }>(
+      'password-reset.hbs',
+    );
     const frontendUrl = process.env.FRONTEND_URL;
     const resetLink = `${frontendUrl}/reset-password?token=${token}`;
+    const html = template({ resetLink });
 
     await this.transporter.sendMail({
       from: '"FUSA Eventos" <fusa.eventos.mail@gmail.com>',
       to: email,
       subject: 'Redefinição de senha - FUSA Eventos',
-      html: `
-        <p>Clique no link abaixo para redefinir sua senha:</p>
-        <a href="${resetLink}" style="padding: 8px 16px; background: #2563eb; color: white; border: none; border-radius: 4px; text-decoration: none;">
-          Redefinir Senha
-        </a>
-        <p><small>O link expira em 1 hora.</small></p>
-        <p><small>Se você não solicitou esta redefinição, por favor ignore este e-mail.</small></p>
-      `,
+      html,
     });
   }
 
   async sendInitialPassword(email: string, password: string) {
+    const template = await this.loadTemplate<{ password: string }>(
+      'initial-password.hbs',
+    );
+    const html = template({ password });
+
     await this.transporter.sendMail({
       from: '"FUSA Eventos" <fusa.eventos.mail@gmail.com>',
       to: email,
       subject: 'Sua senha inicial - FUSA Eventos',
-      html: `
-        <p>Sua senha inicial é: <strong>${password}</strong></p>
-        <p>Recomendamos alterá-la após o primeiro login.</p>
-      `,
+      html,
     });
   }
 
@@ -51,88 +82,56 @@ export class MailService {
     const eventGroups = order.tickets.reduce(
       (groups, ticket) => {
         const eventId = ticket.event.id;
+        const ticketPrice = Number(ticket.event.ticketPrice);
+
         if (!groups[eventId]) {
           groups[eventId] = {
             eventName: ticket.event.name,
-            ticketPrice: Number(ticket.event.ticketPrice),
+            ticketPrice: ticketPrice.toFixed(2),
             quantity: 0,
-            subtotal: 0,
+            subtotal: '0.00',
           };
         }
+
         groups[eventId].quantity++;
-        groups[eventId].subtotal += Number(ticket.event.ticketPrice);
+        groups[eventId].subtotal = (
+          groups[eventId].quantity * ticketPrice
+        ).toFixed(2);
         return groups;
       },
-      {} as Record<
-        string,
-        {
-          eventName: string;
-          ticketPrice: number;
-          quantity: number;
-          subtotal: number;
-        }
-      >,
+      {} as Record<string, OrderConfirmationData['eventGroups'][0]>,
     );
 
-    const itemsHtml = Object.values(eventGroups)
-      .map(
-        (group) => `
-      <tr>
-        <td>${group.eventName}</td>
-        <td>${group.quantity}</td>
-        <td>R$ ${group.ticketPrice.toFixed(2)}</td>
-        <td>R$ ${group.subtotal.toFixed(2)}</td>
-      </tr>
-      `,
-      )
-      .join('');
+    const totalAmount = Object.values(eventGroups)
+      .reduce((sum, group) => sum + parseFloat(group.subtotal), 0)
+      .toFixed(2);
 
-    const ticketsDetails = order.tickets
-      .map((ticket) => `<li>${ticket.event.name}: ${ticket.code}</li>`)
-      .join('');
+    const templateData: OrderConfirmationData = {
+      order: {
+        id: order.id,
+        createdAt: order.createdAt.toISOString(),
+        buyerName: order.buyerName,
+      },
+      eventGroups: Object.values(eventGroups),
+      tickets: order.tickets.map((ticket) => ({
+        event: {
+          name: ticket.event.name,
+        },
+        code: ticket.code,
+      })),
+      totalAmount,
+    };
 
-    const totalAmount = Object.values(eventGroups).reduce(
-      (sum, group) => sum + group.subtotal,
-      0,
+    const template = await this.loadTemplate<OrderConfirmationData>(
+      'order-confirmation.hbs',
     );
+    const html = template(templateData);
 
     await this.transporter.sendMail({
       from: '"FUSA Eventos" <fusa.eventos.mail@gmail.com>',
       to: email,
       subject: 'Confirmação de Compra - FUSA Eventos',
-      html: `
-      <h1>Obrigado por sua compra!</h1>
-      <p>Seu pedido #${order.id} foi confirmado com sucesso.</p>
-      
-      <h2>Detalhes do Pedido</h2>
-      <table border="1" cellpadding="5" cellspacing="0" style="width: 100%; border-collapse: collapse;">
-        <thead>
-          <tr>
-            <th>Evento</th>
-            <th>Quantidade</th>
-            <th>Preço Unitário</th>
-            <th>Subtotal</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${itemsHtml}
-        </tbody>
-        <tfoot>
-          <tr>
-            <td colspan="3" style="text-align: right;"><strong>Total:</strong></td>
-            <td><strong>R$ ${totalAmount.toFixed(2)}</strong></td>
-          </tr>
-        </tfoot>
-      </table>
-
-      <h2>Seus Ingressos</h2>
-      <ul>
-        ${ticketsDetails}
-      </ul>
-      
-      <p>Em caso de dúvidas, entre em contato conosco.</p>
-      <p>Atenciosamente,<br/>Equipe FUSA Eventos</p>
-    `,
+      html,
     });
   }
 }
