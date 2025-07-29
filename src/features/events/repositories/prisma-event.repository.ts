@@ -20,7 +20,7 @@ export class PrismaEventRepository implements IEventRepository {
   async find(
     whereClause: Partial<SearchEventDto>,
   ): Promise<ResponseEventDto[]> {
-    const { name, userId, date, ...simpleFilters } = whereClause;
+    const { name, userId, date, category, ...simpleFilters } = whereClause;
     const where: Prisma.EventWhereInput = {
       ...simpleFilters,
     };
@@ -38,6 +38,11 @@ export class PrismaEventRepository implements IEventRepository {
       where.date = {
         gte: startDate,
         lt: endDate,
+      };
+    }
+    if (category && category.length > 0) {
+      where.category = {
+        in: category,
       };
     }
     return await this.prisma.event.findMany({

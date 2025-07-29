@@ -1,10 +1,12 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
 import {
   IsString,
   IsUUID,
   IsOptional,
   IsBoolean,
   Matches,
+  IsArray,
 } from 'class-validator';
 
 export class SearchEventDto {
@@ -39,11 +41,18 @@ export class SearchEventDto {
 
   @ApiPropertyOptional({
     description: 'Event category',
-    example: 'Standup Comedy',
+    example: 'Standup,teatro',
+    type: [String],
   })
-  @IsString()
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      return value.split(',').map((item) => item.trim());
+    }
+  })
+  @IsArray()
   @IsOptional()
-  category?: string;
+  @IsString({ each: true })
+  category?: string[];
 
   @ApiPropertyOptional({
     description: 'Event ticket type',
