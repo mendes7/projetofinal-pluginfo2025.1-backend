@@ -1,52 +1,47 @@
-import { Injectable, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  BadRequestException,
+  NotFoundException,
+} from '@nestjs/common';
 import { CreateOrderDto } from './dto/create-order.dto';
-import { OrderRepository } from './repositories/orders.repository';
-import { PrismaService } from 'src/database/prisma.service';
+import { IOrderService } from './interfaces/order-service.interface';
+import { OrderResponseDto } from './dto/order-response.dto';
+import { IOrderRepository } from './interfaces/order-repository.interface';
 
 @Injectable()
-export class OrderService {
-  constructor(
-    private readonly orderRepository: OrderRepository,
-    private readonly prisma: PrismaService,
-  ) {}
+export class OrderService implements IOrderService {
+  constructor(private readonly orderRepository: IOrderRepository) {}
 
-  async create(createOrderDto: CreateOrderDto) {
-    const { buyerEmail, buyerName, buyerCPF, items } = createOrderDto;
-    if (!items || items.length === 0) {
+  async create(data: CreateOrderDto): Promise<OrderResponseDto> {
+    if (!data.items?.length) {
       throw new BadRequestException('Items are required');
     }
 
-    const createdOrderId = await this.prisma.$transaction(async (tx) => {
-      for (const item of items) {
-        const event = await tx.event.findUnique({
-          where: { id: item.eventId },
-        });
-        if (!event) {
-          throw new BadRequestException('The event dont exists');
-        }
-        if (event.ticketSold + item.quantity > event.ticketNumber) {
-          throw new BadRequestException('Event stock sold out');
-        }
+    const eventsAvailability =
+      await this.orderRepository.findEventsAvailability(data.items);
+
+    eventsAvailability.forEach((event) => {
+      if (event.totalTickets === 0) {
+        throw new BadRequestException(`Event ${event.id} doesn't exist`);
       }
-      const order = await tx.order.create({
-        data: { buyerEmail, buyerName, buyerCPF },
-      });
-      for (const item of items) {
-        await tx.event.update({
-          where: { id: item.eventId },
-          data: { ticketSold: { increment: item.quantity } },
-        });
-        for (let i = 0; i < item.quantity; i++) {
-          await tx.ticket.create({
-            data: {
-              orderId: order.id,
-              eventId: item.eventId,
-            },
-          });
-        }
+      if (!event.isAvailable) {
+        throw new BadRequestException(
+          `Event ${event.id} doesn't have enough tickets. ` +
+            `Requested: ${event.requestedQuantity}, ` +
+            `Available: ${event.availableTickets}`,
+        );
       }
-      return order.id;
     });
-    return this.orderRepository.findByIdWithDetails(createdOrderId);
+
+    const createdOrderId =
+      await this.orderRepository.createOrderWithTickets(data);
+    const order =
+      await this.orderRepository.findByIdWithDetails(createdOrderId);
+
+    if (!order) {
+      throw new NotFoundException('Order not found');
+    }
+
+    return order;
   }
 }

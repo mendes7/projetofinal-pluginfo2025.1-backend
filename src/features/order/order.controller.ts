@@ -1,15 +1,18 @@
 import { Controller, Post, Body } from '@nestjs/common';
-import { OrderService } from './order.service';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { ApiTags } from '@nestjs/swagger';
+import { IOrderService } from './interfaces/order-service.interface';
+import { OrderResponseDto } from './dto/order-response.dto';
 
 @ApiTags('Order')
 @Controller('order')
 export class OrderController {
-  constructor(private readonly orderService: OrderService) {}
+  constructor(private readonly orderService: IOrderService) {}
 
   @Post()
-  create(@Body() createOrderDto: CreateOrderDto) {
+  async create(
+    @Body() createOrderDto: CreateOrderDto,
+  ): Promise<OrderResponseDto> {
     return this.orderService.create(createOrderDto);
   }
 }
