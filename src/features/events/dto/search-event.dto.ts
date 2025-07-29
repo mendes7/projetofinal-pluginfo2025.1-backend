@@ -1,11 +1,10 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
 import {
   IsString,
   IsUUID,
   IsOptional,
   IsBoolean,
-  IsDateString,
+  Matches,
 } from 'class-validator';
 
 export class SearchEventDto {
@@ -27,13 +26,16 @@ export class SearchEventDto {
   name?: string;
 
   @ApiPropertyOptional({
-    description: 'Event date',
-    example: '2025-10-28T20:00:00.000Z or 2025-10-28',
+    description: 'Event date in YYYY-MM-DD format',
+    example: '2025-10-28',
+    format: 'date',
   })
-  @Type(() => Date)
-  @IsDateString()
   @IsOptional()
-  date?: Date;
+  @IsString({ message: 'Date it must be a string.' })
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, {
+    message: 'A data deve estar no formato YYYY-MM-DD.',
+  })
+  date?: string;
 
   @ApiPropertyOptional({
     description: 'Event category',
