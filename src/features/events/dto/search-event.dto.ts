@@ -4,8 +4,8 @@ import {
   IsString,
   IsUUID,
   IsOptional,
-  IsDate,
   IsBoolean,
+  IsDateString,
 } from 'class-validator';
 
 export class SearchEventDto {
@@ -28,10 +28,10 @@ export class SearchEventDto {
 
   @ApiPropertyOptional({
     description: 'Event date',
-    example: '2025-10-28T20:00:00.000Z',
+    example: '2025-10-28T20:00:00.000Z or 2025-10-28',
   })
   @Type(() => Date)
-  @IsDate()
+  @IsDateString()
   @IsOptional()
   date?: Date;
 
