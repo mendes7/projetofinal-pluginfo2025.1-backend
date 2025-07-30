@@ -33,6 +33,7 @@ export class PrismaEventRepository implements IEventRepository {
       limit = 10,
       ...simpleFilters
     } = whereClause;
+
     const skip = (page - 1) * limit;
     const where: Prisma.EventWhereInput = {
       ...simpleFilters,
@@ -68,7 +69,7 @@ export class PrismaEventRepository implements IEventRepository {
         skip: skip,
         take: limit,
         orderBy: {
-          date: 'desc',
+          date: 'asc',
         },
       }),
       this.prisma.event.count({ where }),
