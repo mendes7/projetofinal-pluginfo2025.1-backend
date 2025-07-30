@@ -9,6 +9,7 @@ import { IEventService } from './interface/event-service.interface';
 import { ResponseEventDto } from './dto/response-event.dto';
 import { IEventRepository } from './interface/event-repository.interface';
 import { SearchEventDto } from './dto/search-event.dto';
+import { PaginatedEventsResponseDto } from './dto/paginated-response.dto';
 
 @Injectable()
 export class EventsService implements IEventService {
@@ -36,19 +37,39 @@ export class EventsService implements IEventService {
     return event;
   }
 
-  async search(search: SearchEventDto): Promise<ResponseEventDto[]> {
+  async search(search: SearchEventDto): Promise<PaginatedEventsResponseDto> {
     if (search.id) {
       const event = await this.eventRepository.findById(search.id);
       if (!event) {
         throw new NotFoundException('Event not found');
       }
-      return [event];
+      return {
+        data: [event],
+        meta: {
+          totalEvents: 1,
+          eventsPerPage: 1,
+          totalPages: 1,
+          curretPage: 1,
+        },
+      };
     }
-    const events = await this.eventRepository.find(search);
-    if (events.length === 0) {
+    const page = search.page || 1;
+    const limit = search.page || 10;
+    const { data, total } = await this.eventRepository.find(search);
+
+    if (data.length === 0 && total === 0) {
       throw new NotFoundException('Events not found');
     }
-    return events;
+    const totalPages = Math.ceil(total / limit);
+    return {
+      data,
+      meta: {
+        totalEvents: total,
+        eventsPerPage: limit,
+        totalPages: totalPages,
+        curretPage: page,
+      },
+    };
   }
 
   async update(
