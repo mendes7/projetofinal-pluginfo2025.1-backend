@@ -51,5 +51,5 @@ content-type: application/json
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6InVzZXJAZXhhbXBsZS5jb20iLCJpZCI6ImY5NzQ2NWUzLWM0YjktNDc0ZC1iZWQ2LTllZGVhNGMxNzcxZSIsInJvbGUiOiJFVkVOVF9PV05FUiIsImlhdCI6MTc1MzQ2MjA3MywiZXhwIjoxNzUzNDY1NjczfQ.rMMTLF4r8vonnJNq12H65fpb0zOLl8ZP4RxLLvo6uSA
 
 ### Get events
-GET http://localhost:3333/events?category=Teatro
+GET http://localhost:3333/events
 Content-Type: application/json

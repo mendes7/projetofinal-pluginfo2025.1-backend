@@ -2,13 +2,14 @@ import { CreateEventDto } from '../dto/create-event.dto';
 import { UpdateEventDto } from '../dto/update-event.dto';
 import { ResponseEventDto } from '../dto/response-event.dto';
 import { SearchEventDto } from '../dto/search-event.dto';
+import { PaginatedEventsResponseDto } from '../dto/paginated-response.dto';
 
 export abstract class IEventService {
   abstract create(
     event: CreateEventDto,
     loggedUser: { id: string; role: string },
   ): Promise<ResponseEventDto>;
-  abstract search(search: SearchEventDto): Promise<ResponseEventDto[]>;
+  abstract search(search: SearchEventDto): Promise<PaginatedEventsResponseDto>;
   abstract update(
     id: string,
     event: UpdateEventDto,

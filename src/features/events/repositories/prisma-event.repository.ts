@@ -5,6 +5,7 @@ import { Prisma } from '@prisma/client';
 import { ResponseEventDto, SAFE_EVENT_SELECT } from '../dto/response-event.dto';
 import { UpdateEventDto } from '../dto/update-event.dto';
 import { SearchEventDto } from '../dto/search-event.dto';
+import { PaginatedRepositoryResponse } from '../../../common/types/pagination.types';
 
 @Injectable()
 export class PrismaEventRepository implements IEventRepository {
@@ -19,8 +20,17 @@ export class PrismaEventRepository implements IEventRepository {
 
   async find(
     whereClause: Partial<SearchEventDto>,
-  ): Promise<ResponseEventDto[]> {
-    const { name, userId, date, category, ...simpleFilters } = whereClause;
+  ): Promise<PaginatedRepositoryResponse<ResponseEventDto>> {
+    const {
+      name,
+      userId,
+      date,
+      category,
+      page = 1,
+      limit = 10,
+      ...simpleFilters
+    } = whereClause;
+    const skip = (page - 1) * limit;
     const where: Prisma.EventWhereInput = {
       ...simpleFilters,
     };
@@ -45,10 +55,22 @@ export class PrismaEventRepository implements IEventRepository {
         in: category,
       };
     }
-    return await this.prisma.event.findMany({
-      where,
-      select: SAFE_EVENT_SELECT,
-    });
+    const [events, total] = await this.prisma.$transaction([
+      this.prisma.event.findMany({
+        where,
+        select: SAFE_EVENT_SELECT,
+        skip: skip,
+        take: limit,
+        orderBy: {
+          date: 'desc',
+        },
+      }),
+      this.prisma.event.count({ where }),
+    ]);
+    return {
+      data: events,
+      total: total,
+    };
   }
 
   async findAll(): Promise<ResponseEventDto[]> {
