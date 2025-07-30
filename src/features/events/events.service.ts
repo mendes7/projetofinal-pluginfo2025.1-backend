@@ -53,9 +53,15 @@ export class EventsService implements IEventService {
         },
       };
     }
+
+    const queryParams: { [key: string]: any } = { ...search };
+    if (search.active !== undefined) {
+      queryParams.active = search.active === 'true';
+    }
+
     const page = search.page || 1;
     const limit = search.limit || 10;
-    const { data, total } = await this.eventRepository.find(search);
+    const { data, total } = await this.eventRepository.find(queryParams);
 
     if (data.length === 0 && total === 0) {
       throw new NotFoundException('Events not found');

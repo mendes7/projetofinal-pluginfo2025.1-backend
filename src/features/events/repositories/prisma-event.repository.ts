@@ -1,10 +1,12 @@
 import { PrismaService } from 'src/database/prisma.service';
-import { IEventRepository } from '../interface/event-repository.interface';
+import {
+  IEventRepository,
+  ProcessedQuery,
+} from '../interface/event-repository.interface';
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { ResponseEventDto, SAFE_EVENT_SELECT } from '../dto/response-event.dto';
 import { UpdateEventDto } from '../dto/update-event.dto';
-import { SearchEventDto } from '../dto/search-event.dto';
 import { PaginatedRepositoryResponse } from '../../../common/types/pagination.types';
 
 @Injectable()
@@ -19,13 +21,14 @@ export class PrismaEventRepository implements IEventRepository {
   }
 
   async find(
-    whereClause: Partial<SearchEventDto>,
+    whereClause: ProcessedQuery,
   ): Promise<PaginatedRepositoryResponse<ResponseEventDto>> {
     const {
       name,
       userId,
       date,
       category,
+      active,
       page = 1,
       limit = 10,
       ...simpleFilters
@@ -54,6 +57,9 @@ export class PrismaEventRepository implements IEventRepository {
       where.category = {
         in: category,
       };
+    }
+    if (active !== undefined) {
+      where.active = active;
     }
     const [events, total] = await this.prisma.$transaction([
       this.prisma.event.findMany({

@@ -4,7 +4,6 @@ import {
   IsString,
   IsUUID,
   IsOptional,
-  IsBoolean,
   Matches,
   IsArray,
   IsInt,
@@ -75,10 +74,11 @@ export class SearchEventDto {
   @ApiPropertyOptional({
     description: 'The active status of the event',
     example: true,
+    enum: ['true', 'false'],
   })
-  @IsBoolean()
+  @IsString()
   @IsOptional()
-  active?: boolean;
+  active?: string;
 
   @ApiPropertyOptional({
     description: 'number of the page you want to return',
