@@ -6,6 +6,6 @@ export class PaginatedEventsResponseDto {
     totalEvents: number;
     eventsPerPage: number;
     totalPages: number;
-    curretPage: number;
+    currentPage: number;
   };
 }
