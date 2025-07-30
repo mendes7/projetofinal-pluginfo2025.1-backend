@@ -49,12 +49,12 @@ export class EventsService implements IEventService {
           totalEvents: 1,
           eventsPerPage: 1,
           totalPages: 1,
-          curretPage: 1,
+          currentPage: 1,
         },
       };
     }
     const page = search.page || 1;
-    const limit = search.page || 10;
+    const limit = search.limit || 10;
     const { data, total } = await this.eventRepository.find(search);
 
     if (data.length === 0 && total === 0) {
@@ -67,7 +67,7 @@ export class EventsService implements IEventService {
         totalEvents: total,
         eventsPerPage: limit,
         totalPages: totalPages,
-        curretPage: page,
+        currentPage: page,
       },
     };
   }
