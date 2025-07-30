@@ -1,13 +1,24 @@
 import { UpdateEventDto } from '../dto/update-event.dto';
 import { ResponseEventDto } from '../dto/response-event.dto';
 import { Prisma } from '@prisma/client';
-import { SearchEventDto } from '../dto/search-event.dto';
 import { PaginatedRepositoryResponse } from 'src/common/types/pagination.types';
+
+export interface ProcessedQuery {
+  id?: string;
+  name?: string;
+  userId?: string;
+  date?: string;
+  category?: string[];
+  active?: boolean;
+  page?: number;
+  limit?: number;
+  ticketType?: string;
+}
 
 export abstract class IEventRepository {
   abstract create(event: Prisma.EventCreateInput): Promise<ResponseEventDto>;
   abstract find(
-    whereClause: Partial<SearchEventDto>,
+    whereClause: ProcessedQuery,
   ): Promise<PaginatedRepositoryResponse<ResponseEventDto>>;
   abstract findAll(): Promise<ResponseEventDto[]>;
   abstract findById(id: string): Promise<ResponseEventDto | null>;
