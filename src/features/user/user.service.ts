@@ -8,7 +8,7 @@ import { randomBytes } from 'crypto';
 import { hash } from 'bcrypt';
 import { IUserService } from './interfaces/user-service.interface';
 import { IUserRepository } from './interfaces/user-repository.interface';
-import { UserResponseDto } from './dtos/user-response.dto';
+import { UserResponseDto, UserWithEventCount } from './dtos/user-response.dto';
 import { CreateUserDto } from './dtos/user-create.dto';
 import { UserSearchDto } from './dtos/user-search.dto';
 import { UpdateUserDto } from './dtos/user-update.dto';
@@ -20,6 +20,14 @@ export class UserService implements IUserService {
     private userRepository: IUserRepository,
     private readonly mailService: MailService,
   ) {}
+
+  private mapToResponseDto(user: UserWithEventCount) {
+    const { _count, ...userData } = user;
+    return {
+      ...userData,
+      eventsCreated: _count.events,
+    };
+  }
 
   async create(
     data: CreateUserDto,
@@ -35,29 +43,31 @@ export class UserService implements IUserService {
     const tempPassword = randomBytes(4).toString('hex');
     const hashedPassword = await hash(tempPassword, 10);
     await this.mailService.sendInitialPassword(data.email, tempPassword);
-    return this.userRepository.create({
+    const createdUser = await this.userRepository.create({
       ...data,
       password: hashedPassword,
     });
+    return this.mapToResponseDto(createdUser);
   }
 
   async search(searchUser: UserSearchDto) {
     const { id, email } = searchUser;
     if (id) {
       const user = await this.userRepository.findById(id);
-      if (user) {
-        return [user];
+      if (!user) {
+        throw new NotFoundException('User not found');
       }
-      throw new NotFoundException('User not found');
+      return [this.mapToResponseDto(user)];
     }
     if (email) {
       const user = await this.userRepository.findByEmail(email);
-      if (user) {
-        return [user];
+      if (!user) {
+        throw new NotFoundException('User not found');
       }
-      throw new NotFoundException('User not found');
+      return [this.mapToResponseDto(user)];
     }
-    return this.userRepository.findAll();
+    const users = await this.userRepository.findAll();
+    return users.map((user) => this.mapToResponseDto(user));
   }
 
   async update(
@@ -77,7 +87,8 @@ export class UserService implements IUserService {
     if (data.password) {
       data.password = await hash(data.password, 10);
     }
-    return this.userRepository.update(id, data);
+    const updatedUser = await this.userRepository.update(id, data);
+    return this.mapToResponseDto(updatedUser);
   }
 
   async delete(

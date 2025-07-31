@@ -48,6 +48,22 @@ export class UserResponseDto {
   @IsNotEmpty()
   image: string;
 
+  @ApiProperty({
+    description: 'User age',
+    example: 30,
+    minimum: 0,
+  })
+  @IsInt()
+  @Min(0)
+  eventsCreated: number;
+
+  @ApiProperty({
+    description: 'Date of User was created',
+    example: '2025-07-27T20:55:03.733Z',
+  })
+  @IsNotEmpty()
+  createdAt: Date;
+
   constructor(partial: Partial<UserResponseDto>) {
     Object.assign(this, partial);
   }
@@ -60,4 +76,10 @@ export const SAFE_USER_SELECT = {
   age: true,
   role: true,
   image: true,
+  createdAt: true,
+  _count: { select: { events: true } },
 } satisfies Prisma.UserSelect;
+
+export type UserWithEventCount = Prisma.UserGetPayload<{
+  select: typeof SAFE_USER_SELECT;
+}>;
