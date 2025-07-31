@@ -2,7 +2,10 @@ import { PrismaService } from 'src/database/prisma.service';
 import { IUserRepository } from '../interfaces/user-repository.interface';
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import { UserResponseDto, SAFE_USER_SELECT } from '../dtos/user-response.dto';
+import {
+  UserWithEventCount,
+  SAFE_USER_SELECT,
+} from '../dtos/user-response.dto';
 
 @Injectable()
 export class PrismaUserRepository implements IUserRepository {
@@ -10,7 +13,7 @@ export class PrismaUserRepository implements IUserRepository {
 
   async create(
     data: Prisma.UserCreateInput & { password: string },
-  ): Promise<UserResponseDto> {
+  ): Promise<UserWithEventCount> {
     return await this.prisma.user.create({
       data: {
         ...data,
@@ -20,20 +23,20 @@ export class PrismaUserRepository implements IUserRepository {
     });
   }
 
-  async findById(id: string): Promise<UserResponseDto | null> {
+  async findById(id: string): Promise<UserWithEventCount | null> {
     return await this.prisma.user.findUnique({
       where: { id },
       select: SAFE_USER_SELECT,
     });
   }
 
-  async findAll(): Promise<UserResponseDto[]> {
+  async findAll(): Promise<UserWithEventCount[]> {
     return await this.prisma.user.findMany({
       select: SAFE_USER_SELECT,
     });
   }
 
-  async findByEmail(email: string): Promise<UserResponseDto | null> {
+  async findByEmail(email: string): Promise<UserWithEventCount | null> {
     return this.prisma.user.findUnique({
       where: { email },
       select: SAFE_USER_SELECT,
@@ -43,7 +46,7 @@ export class PrismaUserRepository implements IUserRepository {
   async update(
     id: string,
     data: Prisma.UserUpdateInput,
-  ): Promise<UserResponseDto> {
+  ): Promise<UserWithEventCount> {
     return await this.prisma.user.update({
       where: { id },
       data,
