@@ -49,7 +49,7 @@ export class UserResponseDto {
   image: string;
 
   @ApiProperty({
-    description: 'User age',
+    description: 'Number of events created by user',
     example: 30,
     minimum: 0,
   })

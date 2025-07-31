@@ -23,6 +23,7 @@ describe('UserController', () => {
               role: 'EVENT_OWNER',
               image:
                 'https://avatars.githubusercontent.com/u/1021906?s=280&v=4',
+              eventsCreated: 0,
             }),
           },
         },
@@ -57,6 +58,7 @@ describe('UserController', () => {
         age: 25,
         role: 'EVENT_OWNER',
         image: 'https://avatars.githubusercontent.com/u/1021906?s=280&v=4',
+        eventsCreated: 0,
       });
       const createSpy = jest.spyOn(userService, 'create');
       expect(createSpy).toHaveBeenCalledWith(

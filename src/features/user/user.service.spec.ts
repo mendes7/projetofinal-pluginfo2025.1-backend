@@ -33,6 +33,7 @@ describe('UserService', () => {
               role: 'EVENT_OWNER',
               image:
                 'https://avatars.githubusercontent.com/u/1021906?s=280&v=4',
+              _count: 0,
             }),
             findByEmail: jest.fn().mockResolvedValue(null),
           },
@@ -85,6 +86,7 @@ describe('UserService', () => {
         age: 25,
         role: 'EVENT_OWNER',
         image: 'https://avatars.githubusercontent.com/u/1021906?s=280&v=4',
+        _count: 0,
       });
     });
 
@@ -96,6 +98,8 @@ describe('UserService', () => {
         age: 30,
         role: 'EVENT_OWNER',
         image: 'https://avatars.githubusercontent.com/u/1021906?s=280&v=4',
+        createdAt: new Date(),
+        _count: { events: 1 },
       });
 
       const createUserDto: CreateUserDto = {
