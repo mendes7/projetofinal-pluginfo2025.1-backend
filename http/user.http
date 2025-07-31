@@ -1,7 +1,7 @@
 ### Create user
 POST http://localhost:3333/users
 content-type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImFkbWluQGluZm9qci5jb20iLCJpZCI6IjYyYmQzNDIyLTk1ZjEtNGY3OC1hODM2LTMzOTY1MTBjNGE1NiIsInJvbGUiOiJBRE1JTiIsImlhdCI6MTc1MzQ2MjAzNywiZXhwIjoxNzUzNDY1NjM3fQ.0lmBWvGGQou_vOzpA7L6YsryQBljx94RCUIssc_Acyk
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImFkbWluQGluZm9qci5jb20iLCJpZCI6ImRjNDJiZDkyLWE0ZjMtNGIxMi05NzAxLTg3NTg3ZGE0NzJhOSIsInJvbGUiOiJBRE1JTiIsImlhdCI6MTc1MzkzMDE1OCwiZXhwIjoxNzUzOTMzNzU4fQ.kLDw6E4Z8wIQ7Ko8NffFegJ33p4YCwpWBSIWFLZ4uBY
 
 {
   "name": "Test User",
@@ -16,6 +16,7 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImFkbWluQ
 
 GET http://localhost:3333/users
 Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImFkbWluQGluZm9qci5jb20iLCJpZCI6ImRjNDJiZDkyLWE0ZjMtNGIxMi05NzAxLTg3NTg3ZGE0NzJhOSIsInJvbGUiOiJBRE1JTiIsImlhdCI6MTc1MzkzMDE1OCwiZXhwIjoxNzUzOTMzNzU4fQ.kLDw6E4Z8wIQ7Ko8NffFegJ33p4YCwpWBSIWFLZ4uBY
 
 ### /users?id=1             delete by id
 DELETE http://localhost:3333/users?id=9214ebcb-4755-4045-8c17-54d420d569bd
