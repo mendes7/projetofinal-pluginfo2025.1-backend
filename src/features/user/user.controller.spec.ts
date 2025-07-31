@@ -1,37 +1,58 @@
 import { Test } from '@nestjs/testing';
-import { UserController } from './user.controller';
-import { IUserService } from './interfaces/user-service.interface';
+import { UserService } from './user.service';
+import { IUserRepository } from './interfaces/user-repository.interface';
 import { CreateUserDto } from './dtos/user-create.dto';
-import { AuthUserDto } from '../auth/dtos/auth-response.dto';
+import { ConflictException } from '@nestjs/common';
+import { MailService } from '../../modules/mail/mail.service';
+import { UserWithEventCount } from './dtos/user-response.dto';
 
-describe('UserController', () => {
-  let userController: UserController;
-  let userService: IUserService;
+const mockMailService = {
+  sendInitialPassword: jest.fn().mockResolvedValue(true),
+};
+
+describe('UserService', () => {
+  let userService: UserService;
+  let userRepository: IUserRepository;
+
+  const mockUserFromRepo: UserWithEventCount = {
+    id: '1',
+    name: 'Test User',
+    email: 'test@example.com',
+    age: 25,
+    role: 'EVENT_OWNER',
+    image: 'https://avatars.githubusercontent.com/u/1021906?s=280&v=4',
+    createdAt: new Date(),
+    _count: { events: 5 },
+  };
+
+  const expectedUserResponse = {
+    id: '1',
+    name: 'Test User',
+    email: 'test@example.com',
+    age: 25,
+    role: 'EVENT_OWNER',
+    image: 'https://avatars.githubusercontent.com/u/1021906?s=280&v=4',
+    createdAt: mockUserFromRepo.createdAt,
+    eventsCreated: 5,
+  };
 
   beforeEach(async () => {
     const moduleRef = await Test.createTestingModule({
-      controllers: [UserController],
       providers: [
+        UserService,
+        { provide: MailService, useValue: mockMailService },
         {
-          provide: IUserService,
+          provide: IUserRepository,
           useValue: {
-            create: jest.fn().mockResolvedValue({
-              id: '1',
-              name: 'Test User',
-              email: 'test@example.com',
-              age: 25,
-              role: 'EVENT_OWNER',
-              image:
-                'https://avatars.githubusercontent.com/u/1021906?s=280&v=4',
-              eventsCreated: 0,
-            }),
+            create: jest.fn().mockResolvedValue(mockUserFromRepo),
+            findByEmail: jest.fn().mockResolvedValue(null),
           },
         },
       ],
     }).compile();
 
-    userController = moduleRef.get<UserController>(UserController);
-    userService = moduleRef.get<IUserService>(IUserService);
+    userService = moduleRef.get<UserService>(UserService);
+    userRepository = moduleRef.get<IUserRepository>(IUserRepository);
   });
 
   describe('create', () => {
@@ -43,29 +64,28 @@ describe('UserController', () => {
         image: 'https://avatars.githubusercontent.com/u/1021906?s=280&v=4',
       };
 
-      const requestingUser = {
-        user: {
-          role: 'ADMIN',
-        } as AuthUserDto,
+      const requestingUser = { role: 'ADMIN' };
+      const result = await userService.create(createUserDto, requestingUser);
+      expect(result).toEqual(expectedUserResponse);
+    });
+
+    it('should throw ConflictException if email already exists', async () => {
+      jest
+        .spyOn(userRepository, 'findByEmail')
+        .mockResolvedValueOnce(mockUserFromRepo);
+
+      const createUserDto: CreateUserDto = {
+        name: 'Another User',
+        email: 'test@example.com',
+        age: 30,
+        image: 'https://example.com/image.png',
       };
 
-      const result = await userController.create(createUserDto, requestingUser);
+      const requestingUser = { role: 'ADMIN' };
 
-      expect(result).toEqual({
-        id: '1',
-        name: 'Test User',
-        email: 'test@example.com',
-        age: 25,
-        role: 'EVENT_OWNER',
-        image: 'https://avatars.githubusercontent.com/u/1021906?s=280&v=4',
-        eventsCreated: 0,
-      });
-      const createSpy = jest.spyOn(userService, 'create');
-      expect(createSpy).toHaveBeenCalledWith(
-        createUserDto,
-        requestingUser.user,
-      );
-      createSpy.mockRestore();
+      await expect(
+        userService.create(createUserDto, requestingUser),
+      ).rejects.toThrow(ConflictException);
     });
   });
 });
