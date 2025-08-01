@@ -98,6 +98,12 @@ export class ResponseEventDto {
   ticketPrice: Decimal;
 
   @ApiProperty({
+    description: 'Number of tickets sold',
+    example: 50,
+  })
+  ticketSold: number;
+
+  @ApiProperty({
     description: 'The user id of the user that created the event',
     example: '123e4567-e89b-12d3-a456-426614174000',
   })
@@ -121,6 +127,7 @@ export const SAFE_EVENT_SELECT = {
   ticketType: true,
   ticketNumber: true,
   ticketPrice: true,
+  ticketSold: true,
   userId: true,
   User: {
     select: {
