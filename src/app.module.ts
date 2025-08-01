@@ -16,7 +16,7 @@ import { OrderModule } from './features/order/order.module';
     ThrottlerModule.forRoot([
       {
         ttl: 60000,
-        limit: 100,
+        limit: 50,
       },
     ]),
     ConfigModule.forRoot({
