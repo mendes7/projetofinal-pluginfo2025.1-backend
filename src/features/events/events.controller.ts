@@ -110,6 +110,20 @@ export class EventsController {
   }
 
   @Get('stats')
+  @ApiOperation({
+    summary: 'Get platform statistics',
+    description:
+      'Returns aggregated metrics about tickets, advertisers, events and earnings',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Statistics retrieved successfully',
+    type: StatsResponseDto,
+  })
+  @ApiResponse({
+    status: 500,
+    description: 'Internal server error',
+  })
   async getStats(): Promise<StatsResponseDto> {
     return this.eventsService.getStats();
   }
