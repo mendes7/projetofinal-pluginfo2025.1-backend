@@ -106,10 +106,19 @@ export class MailService {
       .reduce((sum, group) => sum + parseFloat(group.subtotal), 0)
       .toFixed(2);
 
+    const formattedDate = new Intl.DateTimeFormat('pt-BR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).format(new Date(order.createdAt));
+
     const templateData: OrderConfirmationData = {
       order: {
         id: order.id,
-        createdAt: order.createdAt.toISOString(),
+        createdAt: formattedDate,
         buyerName: order.buyerName,
       },
       eventGroups: Object.values(eventGroups),
