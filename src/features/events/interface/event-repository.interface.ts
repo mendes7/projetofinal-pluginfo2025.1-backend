@@ -2,6 +2,7 @@ import { UpdateEventDto } from '../dto/update-event.dto';
 import { ResponseEventDto } from '../dto/response-event.dto';
 import { Prisma } from '@prisma/client';
 import { PaginatedRepositoryResponse } from 'src/common/types/pagination.types';
+import { StatsResponseDto } from '../dto/stats-response.dto';
 
 export interface ProcessedQuery {
   id?: string;
@@ -29,4 +30,5 @@ export abstract class IEventRepository {
   abstract findByActive(active: boolean): Promise<ResponseEventDto[]>;
   abstract update(id: string, event: UpdateEventDto): Promise<ResponseEventDto>;
   abstract delete(id: string): Promise<void>;
+  abstract getStats(): Promise<StatsResponseDto>;
 }

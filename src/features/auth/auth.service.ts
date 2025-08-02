@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Injectable,
   NotFoundException,
   UnauthorizedException,
@@ -68,9 +69,13 @@ export class AuthService implements IAuthService {
   async resetPassword(token: string, newPassword: string): Promise<void> {
     const resetToken = await this.authRepository.findPasswordResetToken(token);
 
-    if (!resetToken || new Date() > resetToken.expiresAt) {
+    if (!resetToken) {
+      throw new BadRequestException('Invalid token');
+    }
+
+    if (new Date() > resetToken.expiresAt) {
       await this.authRepository.invalidateToken(token);
-      throw new UnauthorizedException('Invalid or expired token');
+      throw new UnauthorizedException('Expired token');
     }
 
     const hashedPassword = await hash(newPassword, 10);

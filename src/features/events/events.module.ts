@@ -5,9 +5,16 @@ import { IEventRepository } from './interface/event-repository.interface';
 import { PrismaEventRepository } from './repositories/prisma-event.repository';
 import { IEventService } from './interface/event-service.interface';
 import { EventsService } from './events.service';
+import { CacheModule } from '@nestjs/cache-manager';
 
 @Module({
-  imports: [DatabaseModule],
+  imports: [
+    CacheModule.register({
+      ttl: 3600000,
+      max: 100,
+    }),
+    DatabaseModule,
+  ],
   controllers: [EventsController],
   providers: [
     {
