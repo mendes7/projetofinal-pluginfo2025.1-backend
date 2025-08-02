@@ -111,6 +111,7 @@ export class AuthController {
     },
   })
   @ApiResponses.BadRequest()
+  @ApiResponses.Unauthorized()
   async resetPassword(@Body() data: ResetPasswordDto) {
     await this.authService.resetPassword(data.token, data.newPassword);
     return { message: 'Password successfully reset' };
