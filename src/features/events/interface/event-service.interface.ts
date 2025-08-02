@@ -3,6 +3,7 @@ import { UpdateEventDto } from '../dto/update-event.dto';
 import { ResponseEventDto } from '../dto/response-event.dto';
 import { SearchEventDto } from '../dto/search-event.dto';
 import { PaginatedEventsResponseDto } from '../dto/paginated-response.dto';
+import { StatsResponseDto } from '../dto/stats-response.dto';
 
 export abstract class IEventService {
   abstract create(
@@ -19,4 +20,5 @@ export abstract class IEventService {
     id: string,
     loggedUser: { id: string; role: string },
   ): Promise<void>;
+  abstract getStats(): Promise<StatsResponseDto>;
 }

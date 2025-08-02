@@ -25,6 +25,7 @@ import { ResponseEventDto } from './dto/response-event.dto';
 import { SearchEventDto } from './dto/search-event.dto';
 import { ApiResponses } from 'src/common/swagger/api-responses';
 import { AuthUserDto } from '../auth/dtos/auth-response.dto';
+import { StatsResponseDto } from './dto/stats-response.dto';
 
 @ApiBearerAuth()
 @ApiTags('Events')
@@ -106,5 +107,10 @@ export class EventsController {
   ) {
     const loggedUser = req.user;
     return this.eventsService.delete(id, loggedUser);
+  }
+
+  @Get('stats')
+  async getStats(): Promise<StatsResponseDto> {
+    return this.eventsService.getStats();
   }
 }
