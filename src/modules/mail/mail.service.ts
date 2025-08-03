@@ -4,7 +4,6 @@ import { OrderResponseDto } from 'src/features/order/dto/order-response.dto';
 import * as handlebars from 'handlebars';
 import * as fs from 'fs';
 import * as path from 'path';
-import { OrderConfirmationData } from './interfaces/template-data.interface';
 
 @Injectable()
 export class MailService {
@@ -79,30 +78,41 @@ export class MailService {
   }
 
   async sendOrderConfirmation(email: string, order: OrderResponseDto) {
-    const eventGroups = order.tickets.reduce(
+    const ticketTypeGroups = order.tickets.reduce(
       (groups, ticket) => {
-        const eventId = ticket.event.id;
-        const ticketPrice = Number(ticket.event.ticketPrice);
+        const ticketTypeId = ticket.ticketTypeId;
+        const ticketType = ticket.ticketType;
+        const ticketPrice = Number(ticketType.price);
 
-        if (!groups[eventId]) {
-          groups[eventId] = {
-            eventName: ticket.event.name,
+        if (!groups[ticketTypeId]) {
+          groups[ticketTypeId] = {
+            eventName: ticketType.event.name,
+            ticketTypeName: ticketType.name,
             ticketPrice: ticketPrice.toFixed(2),
             quantity: 0,
             subtotal: '0.00',
           };
         }
 
-        groups[eventId].quantity++;
-        groups[eventId].subtotal = (
-          groups[eventId].quantity * ticketPrice
+        groups[ticketTypeId].quantity++;
+        groups[ticketTypeId].subtotal = (
+          groups[ticketTypeId].quantity * ticketPrice
         ).toFixed(2);
         return groups;
       },
-      {} as Record<string, OrderConfirmationData['eventGroups'][0]>,
+      {} as Record<
+        string,
+        {
+          eventName: string;
+          ticketTypeName: string;
+          ticketPrice: string;
+          quantity: number;
+          subtotal: string;
+        }
+      >,
     );
 
-    const totalAmount = Object.values(eventGroups)
+    const totalAmount = Object.values(ticketTypeGroups)
       .reduce((sum, group) => sum + parseFloat(group.subtotal), 0)
       .toFixed(2);
 
@@ -115,25 +125,26 @@ export class MailService {
       hour12: false,
     }).format(new Date(order.createdAt));
 
-    const templateData: OrderConfirmationData = {
+    const templateData = {
       order: {
         id: order.id,
         createdAt: formattedDate,
         buyerName: order.buyerName,
       },
-      eventGroups: Object.values(eventGroups),
+      ticketTypeGroups: Object.values(ticketTypeGroups),
       tickets: order.tickets.map((ticket) => ({
         event: {
-          name: ticket.event.name,
+          name: ticket.ticketType.event.name,
+        },
+        ticketType: {
+          name: ticket.ticketType.name,
         },
         code: ticket.code,
       })),
       totalAmount,
     };
 
-    const template = await this.loadTemplate<OrderConfirmationData>(
-      'order-confirmation.hbs',
-    );
+    const template = await this.loadTemplate('order-confirmation.hbs');
     const html = template(templateData);
 
     await this.transporter.sendMail({
