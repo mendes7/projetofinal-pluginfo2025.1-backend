@@ -21,18 +21,20 @@ export class OrderService implements IOrderService {
       throw new BadRequestException('Items are required');
     }
 
-    const eventsAvailability =
-      await this.orderRepository.findEventsAvailability(data.items);
+    const ticketTypesAvailability =
+      await this.orderRepository.findTicketTypesAvailability(data.items);
 
-    eventsAvailability.forEach((event) => {
-      if (event.totalTickets === 0) {
-        throw new BadRequestException(`Event ${event.id} doesn't exist`);
-      }
-      if (!event.isAvailable) {
+    ticketTypesAvailability.forEach((ticketType) => {
+      if (ticketType.totalTickets === -1) {
         throw new BadRequestException(
-          `Event ${event.id} doesn't have enough tickets. ` +
-            `Requested: ${event.requestedQuantity}, ` +
-            `Available: ${event.availableTickets}`,
+          `Ticket type ${ticketType.id} doesn't exist`,
+        );
+      }
+      if (!ticketType.isAvailable) {
+        throw new BadRequestException(
+          `Ingressos esgotados para ${ticketType.ticketTypeName} no evento ${ticketType.eventName}. ` +
+            `Solicitados: ${ticketType.requestedQuantity}, ` +
+            `Disponíveis: ${ticketType.availableTickets}`,
         );
       }
     });
