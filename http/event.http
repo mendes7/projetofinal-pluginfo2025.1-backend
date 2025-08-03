@@ -1,5 +1,4 @@
 ### Create event
-
 POST http://localhost:3333/events
 content-type: application/json
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6InVzZXJAZXhhbXBsZS5jb20iLCJpZCI6ImI3NDVjY2UzLTI2NTctNGYxMi1iZjc1LTI1YmI1Yjg2MjgzMCIsInJvbGUiOiJFVkVOVF9PV05FUiIsImlhdCI6MTc1MzkxNDkyNSwiZXhwIjoxNzUzOTE4NTI1fQ.TzX_3KfJNxwDbZ2hlLVsoLsGf-8V-XYl3Ezyeq7kV90
@@ -10,17 +9,30 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6InVzZXJAZ
     "image": "https://exemplo.com/imagem_do_show.jpg",
     "description": "Uma noite de muitas risadas com um dos maiores comediantes do Brasil.",
     "category": "Teatro",
-    "ticketType": "Pista",
-    "ticketNumber": 200,
-    "ticketPrice": 50,
     "cep": "40301-155",
     "addressNumber": 123,
+    "ticketTypes": [
+        {
+            "name": "Pista Premium",
+            "price": 100.00,
+            "quantity": 50
+        },
+        {
+            "name": "Pista Comum",
+            "price": 70.00,
+            "quantity": 150
+        },
+        {
+            "name": "Meia Entrada",
+            "price": 35.00,
+            "quantity": 50
+        }
+    ],
     "attractions": [
-        {"name": "Michael Jackson"}, 
-        {"name": "Emicida"}
-        ]
+        {"name": "Afonso Padilha"}, 
+        {"name": "Convidado Especial"}
+    ]
 }
-
 
 ### UPDATE EVENT
 PATCH  http://localhost:3333/events?id=474f287e-d047-4ef0-ad46-86ff13d22f79
@@ -28,31 +40,61 @@ content-type: application/json
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6InVzZXJAZXhhbXBsZS5jb20iLCJpZCI6ImY5NzQ2NWUzLWM0YjktNDc0ZC1iZWQ2LTllZGVhNGMxNzcxZSIsInJvbGUiOiJFVkVOVF9PV05FUiIsImlhdCI6MTc1MzQ2MjA3MywiZXhwIjoxNzUzNDY1NjczfQ.rMMTLF4r8vonnJNq12H65fpb0zOLl8ZP4RxLLvo6uSA
 
 {
-    "name": "Show de Musica - Festival de verão",
-    "date": "2025-10-28T20:00:00.000Z",
-    "image": "https://exemplo.com/imagem_do_show.jpg",
-    "description": "Uma noite de muitas risadas com um dos maiores comediantes do Brasil.",
-    "category": "Show Musical",
-    "ticketType": "Pista",
-    "ticketNumber": 200,
-    "ticketPrice": 50,
-    "cep": "40301-155",
-    "addressNumber": 123,
+    "name": "Festival de Verão - Edição Especial",
+    "date": "2025-12-15T18:00:00.000Z",
+    "image": "https://exemplo.com/nova_imagem.jpg",
+    "description": "Lineup com os maiores artistas internacionais",
+    "category": "Festival",
+    "cep": "40140-900",
+    "addressNumber": 150,
+    "ticketTypes": [
+        {
+            "id": "c83e7333-99fd-43bc-84ac-ea3dc764791e",
+            "name": "Pista Premium",
+            "price": 350.00,
+            "quantity": 100
+        },
+        {
+            "name": "Camarote",
+            "price": 500.00,
+            "quantity": 50
+        }
+    ],
     "attractions": [
-        {"name": "Chester Bennington"}, 
-        {"name": "Taylor Swift"},
-        {"name": "Sabrina Carpenter"}
-        ]
+        {"name": "Kendrick Lamar"},
+        {"name": "Drake"}
+    ]
 }
 
 ### Delete event
-DELETE   http://localhost:3333/events?id=474f287e-d047-4ef0-ad46-86ff13d22f79
+DELETE   http://localhost:3333/events?id=f69b6178-bde5-42ad-8299-305be2070d3d
 content-type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6InVzZXJAZXhhbXBsZS5jb20iLCJpZCI6ImY5NzQ2NWUzLWM0YjktNDc0ZC1iZWQ2LTllZGVhNGMxNzcxZSIsInJvbGUiOiJFVkVOVF9PV05FUiIsImlhdCI6MTc1MzQ2MjA3MywiZXhwIjoxNzUzNDY1NjczfQ.rMMTLF4r8vonnJNq12H65fpb0zOLl8ZP4RxLLvo6uSA
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6Im5hdGFubWVuZGVzcmFtb3NAZ21haWwuY29tIiwiaWQiOiJlZDVkMDg2Zi04ZTc1LTRmMzYtOTBjMS1mOWQ4YjVjZWEzNjAiLCJyb2xlIjoiRVZFTlRfT1dORVIiLCJpYXQiOjE3NTQyNDk2MTUsImV4cCI6MTc1NDI1MzIxNX0.YkRmPwNFD8vvH3wAkVkmPtceZZdTz3Xf5iu-Nqv9jBc
 
 ### Get events
 GET http://localhost:3333/events
 Content-Type: application/json
+
+### Get event by Event ID
+GET http://localhost:3333/events?id=9f5e9ede-6db2-416d-8c6f-2a9e889f203a
+
+### Get events by User ID
+GET http://localhost:3333/events?userId=ed5d086f-8e75-4f36-90c1-f9d8b5cea360
+
+### Get event by name
+GET http://localhost:3333/events?name=padilha
+
+### Get event by date
+GET http://localhost:3333/events?date=2025-07-30
+
+### Get events by multiple categories
+GET http://localhost:3333/events?category=Standup,Teatro
+
+### Get events by ticket type
+GET http://localhost:3333/events?ticketTypeName=meia
+
+### Get events by active status
+GET http://localhost:3333/events?active=true
 
 ### Stats
 GET http://localhost:3333/events/stats

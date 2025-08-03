@@ -13,7 +13,7 @@ export interface ProcessedQuery {
   active?: boolean;
   page?: number;
   limit?: number;
-  ticketType?: string;
+  ticketTypeName?: string;
 }
 
 export abstract class IEventRepository {
@@ -28,6 +28,7 @@ export abstract class IEventRepository {
   abstract findByCategory(category: string): Promise<ResponseEventDto[]>;
   abstract findByUserId(userId: string): Promise<ResponseEventDto[]>;
   abstract findByActive(active: boolean): Promise<ResponseEventDto[]>;
+  abstract findTicketTypesByEvent(eventId: string): Promise<{ id: string }[]>;
   abstract update(id: string, event: UpdateEventDto): Promise<ResponseEventDto>;
   abstract delete(id: string): Promise<void>;
   abstract getStats(): Promise<StatsResponseDto>;

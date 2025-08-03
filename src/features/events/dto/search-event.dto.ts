@@ -61,7 +61,7 @@ export class SearchEventDto {
   })
   @IsString()
   @IsOptional()
-  ticketType?: string;
+  ticketTypeName?: string;
 
   @ApiPropertyOptional({
     description: 'User ID of the user that created the event',

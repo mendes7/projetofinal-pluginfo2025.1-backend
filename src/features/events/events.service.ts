@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ForbiddenException,
   Inject,
   Injectable,
@@ -29,7 +30,9 @@ export class EventsService implements IEventService {
     if (loggedUser.role !== 'EVENT_OWNER') {
       throw new ForbiddenException('You are not allowed to create an event');
     }
-    const { attractions, ...eventData } = createEventDto;
+
+    const { attractions, ticketTypes, ...eventData } = createEventDto;
+
     const event = await this.eventRepository.create({
       ...eventData,
       User: {
@@ -40,7 +43,14 @@ export class EventsService implements IEventService {
       attractions: {
         create: attractions,
       },
+      ticketTypes: {
+        create: ticketTypes.map((ticketType) => ({
+          ...ticketType,
+          sold: 0,
+        })),
+      },
     });
+
     return event;
   }
 
@@ -94,12 +104,21 @@ export class EventsService implements IEventService {
     if (!event) {
       throw new NotFoundException('Event not found');
     }
-    if (loggedUser.role !== 'EVENT_OWNER') {
+    if (loggedUser.role !== 'EVENT_OWNER' || event.userId !== loggedUser.id) {
       throw new ForbiddenException('You are not allowed to update this event');
     }
-    if (event.userId !== loggedUser.id) {
-      throw new ForbiddenException('You are not allowed to update this event');
+    if (updateEventDto.ticketTypes) {
+      const existingTypes =
+        await this.eventRepository.findTicketTypesByEvent(id);
+      updateEventDto.ticketTypes.forEach((t) => {
+        if (t.id && !existingTypes.some((et) => et.id === t.id)) {
+          throw new BadRequestException(
+            `TicketType ${t.id} don't exist for this event`,
+          );
+        }
+      });
     }
+
     return await this.eventRepository.update(id, updateEventDto);
   }
 
