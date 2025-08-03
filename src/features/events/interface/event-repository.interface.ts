@@ -21,13 +21,7 @@ export abstract class IEventRepository {
   abstract find(
     whereClause: ProcessedQuery,
   ): Promise<PaginatedRepositoryResponse<ResponseEventDto>>;
-  abstract findAll(): Promise<ResponseEventDto[]>;
   abstract findById(id: string): Promise<ResponseEventDto | null>;
-  abstract findByName(name: string): Promise<ResponseEventDto[]>;
-  abstract findByDate(date: Date): Promise<ResponseEventDto[]>;
-  abstract findByCategory(category: string): Promise<ResponseEventDto[]>;
-  abstract findByUserId(userId: string): Promise<ResponseEventDto[]>;
-  abstract findByActive(active: boolean): Promise<ResponseEventDto[]>;
   abstract findTicketTypesByEvent(eventId: string): Promise<{ id: string }[]>;
   abstract update(id: string, event: UpdateEventDto): Promise<ResponseEventDto>;
   abstract delete(id: string): Promise<void>;

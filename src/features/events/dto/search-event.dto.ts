@@ -81,7 +81,7 @@ export class SearchEventDto {
   active?: string;
 
   @ApiPropertyOptional({
-    description: 'number of the page you want to return',
+    description: 'The number of the pages you want to return',
     example: 1,
     default: 1,
   })
@@ -92,7 +92,7 @@ export class SearchEventDto {
   page?: number;
 
   @ApiPropertyOptional({
-    description: 'O número de itens por página',
+    description: 'The number of itens on the page',
     example: 10,
     default: 10,
   })
