@@ -30,21 +30,29 @@ model Event {
   image         String
   description   String
   category      String
-  ticketType    String
-  ticketNumber  Int
-  ticketPrice   Decimal      @db.Decimal(6, 2)
-  ticketSold    Int          @default(0)
   cep           String
   complement    String?
   addressNumber Int
   active        Boolean      @default(true)
   attractions   Attraction[]
+  ticketTypes   TicketType[]
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt
   User          User         @relation(fields: [userId], references: [id])
   userId        String
+}
 
-  ticket Ticket[]
+model TicketType {
+  id          String    @id @default(uuid())
+  name        String
+  price       Decimal   @db.Decimal(6, 2)
+  quantity    Int
+  sold        Int       @default(0)
+  event       Event     @relation(fields: [eventId], references: [id])
+  eventId     String
+  tickets     Ticket[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 }
 
 model Attraction {
@@ -61,17 +69,19 @@ model Order {
   buyerName  String
   buyerEmail String
   buyerCPF   String
+  total      Decimal  @db.Decimal(10, 2)
   createdAt  DateTime @default(now())
   tickets    Ticket[]
 }
 
 model Ticket {
-  id      String @id @default(uuid())
-  code    String @unique @default(uuid())
-  orderId String
-  order   Order  @relation(fields: [orderId], references: [id])
-  eventId String
-  event   Event  @relation(fields: [eventId], references: [id])
+  id          String     @id @default(uuid())
+  code        String     @unique @default(uuid())
+  order       Order      @relation(fields: [orderId], references: [id])
+  orderId     String
+  ticketType  TicketType @relation(fields: [ticketTypeId], references: [id])
+  ticketTypeId String
+  createdAt   DateTime   @default(now())
 }
 
 model PasswordResetToken {
