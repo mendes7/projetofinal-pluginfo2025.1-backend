@@ -95,14 +95,14 @@ export class UserService implements IUserService {
     id: string,
     requestingUser: { id: string; role: string },
   ): Promise<void> {
+    const user = await this.userRepository.findById(id);
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
     if (requestingUser.id !== id && requestingUser.role !== 'ADMIN') {
       throw new ForbiddenException(
         'You are not authorized to delete this user',
       );
-    }
-    const user = await this.userRepository.findById(id);
-    if (!user) {
-      throw new NotFoundException('User not found');
     }
     await this.userRepository.delete(id);
   }
