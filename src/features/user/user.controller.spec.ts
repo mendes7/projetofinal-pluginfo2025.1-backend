@@ -69,4 +69,18 @@ describe('UserController', () => {
       expect(result).toEqual(expectedResult);
     });
   });
+
+  describe('seach', () => {
+    it('should call userService.search with correct params and return the result', async () => {
+      const searchDto = { email: 'test@test.com' };
+      const expectedResult: UserResponseDto[] = [];
+      jest
+        .spyOn(mockUserService, 'search')
+        .mockResolvedValueOnce(expectedResult);
+      const result = await userController.search(searchDto);
+
+      expect(mockUserService.search).toHaveBeenCalledWith(searchDto);
+      expect(result).toEqual(expectedResult);
+    });
+  });
 });
