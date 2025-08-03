@@ -96,5 +96,10 @@ GET http://localhost:3333/events?ticketTypeName=meia
 ### Get events by active status
 GET http://localhost:3333/events?active=true
 
-### Stats
+### Get admin stats
 GET http://localhost:3333/events/stats
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImFkbWluQGluZm9qci5jb20iLCJpZCI6IjBlZTRiYmViLThkMjQtNDJkYy04ZTgyLTA2ZTg3NWQxNThiYSIsInJvbGUiOiJBRE1JTiIsImlhdCI6MTc1NDI1ODA3MiwiZXhwIjoxNzU0MjYxNjcyfQ.03NvB2_m4NeHl_9TylNUwtHNqttZ6IoG_Ib8kKGSvbk
+
+### Get creator stats
+GET http://localhost:3333/events/creator-stats
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6Im5hdGFubWVuZGVzcmFtb3NAZ21haWwuY29tIiwiaWQiOiJlZDVkMDg2Zi04ZTc1LTRmMzYtOTBjMS1mOWQ4YjVjZWEzNjAiLCJyb2xlIjoiRVZFTlRfT1dORVIiLCJpYXQiOjE3NTQyNTc1NTAsImV4cCI6MTc1NDI2MTE1MH0.5uCPevsz5Q6aCrKQLsJT5zJuYuMWi0klRO2EXXzGWA8

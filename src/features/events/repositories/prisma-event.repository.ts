@@ -8,7 +8,10 @@ import { Prisma } from '@prisma/client';
 import { ResponseEventDto, SAFE_EVENT_SELECT } from '../dto/response-event.dto';
 import { UpdateEventDto } from '../dto/update-event.dto';
 import { PaginatedRepositoryResponse } from '../../../common/types/pagination.types';
-import { StatsResponseDto } from '../dto/stats-response.dto';
+import {
+  CreatorStatsResponseDto,
+  StatsResponseDto,
+} from '../dto/stats-response.dto';
 
 @Injectable()
 export class PrismaEventRepository implements IEventRepository {
@@ -213,6 +216,49 @@ export class PrismaEventRepository implements IEventRepository {
       ticketsSold,
       advertisersRegistered,
       eventsCreated,
+      earningsReceived: Number(earningsReceived[0]?.total) || 0,
+    };
+  }
+
+  async getCreatorStats(userId: string): Promise<CreatorStatsResponseDto> {
+    const [eventsCreated, nextEvent, ticketsSold, earningsReceived] =
+      await Promise.all([
+        this.prisma.event.count({
+          where: { userId, active: true },
+        }),
+
+        this.prisma.event.findFirst({
+          where: {
+            userId,
+            date: { gte: new Date() },
+            active: true,
+          },
+          orderBy: { date: 'asc' },
+          select: SAFE_EVENT_SELECT,
+        }),
+
+        this.prisma.ticket.count({
+          where: {
+            ticketType: {
+              event: { userId },
+            },
+          },
+        }),
+
+        this.prisma.$queryRaw<{ total: number }[]>`
+      SELECT SUM(o.total) as total
+      FROM "Order" o
+      JOIN "Ticket" t ON o.id = t."orderId"
+      JOIN "TicketType" tt ON t."ticketTypeId" = tt.id
+      JOIN "Event" e ON tt."eventId" = e.id
+      WHERE e."userId" = ${userId}
+    `,
+      ]);
+
+    return {
+      eventsCreated,
+      nextEvent,
+      ticketsSold,
       earningsReceived: Number(earningsReceived[0]?.total) || 0,
     };
   }

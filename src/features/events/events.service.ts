@@ -13,7 +13,10 @@ import { ResponseEventDto } from './dto/response-event.dto';
 import { IEventRepository } from './interface/event-repository.interface';
 import { SearchEventDto } from './dto/search-event.dto';
 import { PaginatedEventsResponseDto } from './dto/paginated-response.dto';
-import { StatsResponseDto } from './dto/stats-response.dto';
+import {
+  CreatorStatsResponseDto,
+  StatsResponseDto,
+} from './dto/stats-response.dto';
 import { Cache } from 'cache-manager';
 
 @Injectable()
@@ -136,7 +139,14 @@ export class EventsService implements IEventService {
     await this.eventRepository.delete(id);
   }
 
-  async getStats(): Promise<StatsResponseDto> {
+  async getStats(loggedUser: {
+    id: string;
+    role: string;
+  }): Promise<StatsResponseDto> {
+    if (loggedUser.role !== 'ADMIN') {
+      throw new ForbiddenException('You are not allowed to access stats');
+    }
+
     const CACHE_KEY = 'events_stats';
 
     const cachedStats =
@@ -146,6 +156,22 @@ export class EventsService implements IEventService {
     }
 
     const stats = await this.eventRepository.getStats();
+
+    await this.cacheManager.set(CACHE_KEY, stats, 3600000);
+
+    return stats;
+  }
+
+  async getCreatorStats(userId: string): Promise<CreatorStatsResponseDto> {
+    const CACHE_KEY = 'creator_events_stats';
+
+    const cachedStats =
+      await this.cacheManager.get<CreatorStatsResponseDto>(CACHE_KEY);
+    if (cachedStats) {
+      return cachedStats;
+    }
+
+    const stats = await this.eventRepository.getCreatorStats(userId);
 
     await this.cacheManager.set(CACHE_KEY, stats, 3600000);
 
