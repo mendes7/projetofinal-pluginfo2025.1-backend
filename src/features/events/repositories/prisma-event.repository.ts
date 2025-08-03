@@ -29,6 +29,7 @@ export class PrismaEventRepository implements IEventRepository {
       date,
       category,
       active,
+      timeframe,
       page = 1,
       limit = 10,
       ...simpleFilters
@@ -53,6 +54,10 @@ export class PrismaEventRepository implements IEventRepository {
         gte: startDate,
         lt: endDate,
       };
+    } else if (timeframe === 'upcoming') {
+      where.date = { gte: new Date() };
+    } else if (timeframe === 'past') {
+      where.date = { lt: new Date() };
     }
     if (category && category.length > 0) {
       where.category = {
@@ -62,15 +67,23 @@ export class PrismaEventRepository implements IEventRepository {
     if (active !== undefined) {
       where.active = active;
     }
+
+    let dateValue: Prisma.SortOrder;
+    if (timeframe === 'past') {
+      dateValue = 'desc';
+    } else {
+      dateValue = 'asc';
+    }
+    const orderBy = {
+      date: dateValue,
+    };
     const [events, total] = await this.prisma.$transaction([
       this.prisma.event.findMany({
         where,
         select: SAFE_EVENT_SELECT,
         skip: skip,
         take: limit,
-        orderBy: {
-          date: 'asc',
-        },
+        orderBy,
       }),
       this.prisma.event.count({ where }),
     ]);

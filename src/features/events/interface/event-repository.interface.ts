@@ -13,6 +13,7 @@ export interface ProcessedQuery {
   page?: number;
   limit?: number;
   ticketType?: string;
+  timeframe?: string;
 }
 
 export abstract class IEventRepository {

@@ -101,4 +101,13 @@ export class SearchEventDto {
   @IsInt()
   @Min(1)
   limit?: number;
+
+  @ApiPropertyOptional({
+    description: 'filters events that have already passed and are yet to come',
+    example: 'upcoming / past',
+    enum: ['upcoming', 'past'],
+  })
+  @IsOptional()
+  @IsString({ message: 'Date it must be a string.' })
+  timeframe?: string;
 }
