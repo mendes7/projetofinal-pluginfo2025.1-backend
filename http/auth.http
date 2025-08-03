@@ -27,3 +27,12 @@ content-type: application/json
 {
   "email": "ntn.mendez.r@gmail.com"
 }
+
+### Reset password
+POST http://localhost:3333/auth/reset-password
+content-type: application/json
+
+{
+  "token": "7cefc459153b6fd5e71207415cedb63ce9dd8b4b57cf6726a29322722c23608e",
+  "newPassword": "teste123"
+}

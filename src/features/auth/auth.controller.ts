@@ -23,6 +23,8 @@ import { LoginDto } from './dtos/auth-login.dto';
 import { AuthUserDto, LoginResponseDto } from './dtos/auth-response.dto';
 import { RequestPasswordResetDto } from './dtos/request-password-reset.dto';
 import { ResetPasswordDto } from './dtos/reset-password.dto';
+import { StrictThrottle } from 'src/common/decorators/strict-throttle.decorator';
+import { ExtraStrictThrottle } from 'src/common/decorators/extra-strict-throttle.decorator';
 
 @ApiTags('Authentication')
 @Controller('auth')
@@ -30,6 +32,7 @@ export class AuthController {
   constructor(private authService: IAuthService) {}
 
   @Post('login')
+  @StrictThrottle()
   @ApiOperation({
     summary: 'User login',
     description: 'Authenticate user and return JWT token',
@@ -65,6 +68,7 @@ export class AuthController {
   }
 
   @Post('request-reset')
+  @ExtraStrictThrottle()
   @ApiOperation({
     summary: 'Request password reset',
     description:
@@ -107,6 +111,7 @@ export class AuthController {
     },
   })
   @ApiResponses.BadRequest()
+  @ApiResponses.Unauthorized()
   async resetPassword(@Body() data: ResetPasswordDto) {
     await this.authService.resetPassword(data.token, data.newPassword);
     return { message: 'Password successfully reset' };

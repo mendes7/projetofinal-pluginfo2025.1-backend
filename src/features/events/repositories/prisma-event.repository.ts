@@ -8,6 +8,7 @@ import { Prisma } from '@prisma/client';
 import { ResponseEventDto, SAFE_EVENT_SELECT } from '../dto/response-event.dto';
 import { UpdateEventDto } from '../dto/update-event.dto';
 import { PaginatedRepositoryResponse } from '../../../common/types/pagination.types';
+import { StatsResponseDto } from '../dto/stats-response.dto';
 
 @Injectable()
 export class PrismaEventRepository implements IEventRepository {
@@ -163,5 +164,29 @@ export class PrismaEventRepository implements IEventRepository {
       });
       await tx.event.delete({ where: { id } });
     });
+  }
+
+  async getStats(): Promise<StatsResponseDto> {
+    const [
+      ticketsSold,
+      advertisersRegistered,
+      eventsCreated,
+      earningsReceived,
+    ] = await Promise.all([
+      this.prisma.ticket.count(),
+      this.prisma.user.count({ where: { role: 'EVENT_OWNER' } }),
+      this.prisma.event.count(),
+      this.prisma.$queryRaw<{ total: number }[]>`
+        SELECT SUM("ticketPrice" * "ticketSold") as total
+        FROM "Event"
+      `,
+    ]);
+
+    return {
+      ticketsSold,
+      advertisersRegistered,
+      eventsCreated,
+      earningsReceived: Number(earningsReceived[0]?.total) || 0,
+    };
   }
 }
