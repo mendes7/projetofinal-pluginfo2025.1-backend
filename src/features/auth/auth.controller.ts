@@ -16,15 +16,15 @@ import {
 import {
   ApiResponses,
   EntityApiResponses,
-} from 'src/common/swagger/api-responses';
+} from '../../common/swagger/api-responses';
 import { AuthGuard } from '@nestjs/passport';
 import { IAuthService } from './interfaces/auth-service.interface';
 import { LoginDto } from './dtos/auth-login.dto';
 import { AuthUserDto, LoginResponseDto } from './dtos/auth-response.dto';
 import { RequestPasswordResetDto } from './dtos/request-password-reset.dto';
 import { ResetPasswordDto } from './dtos/reset-password.dto';
-import { StrictThrottle } from 'src/common/decorators/strict-throttle.decorator';
-import { ExtraStrictThrottle } from 'src/common/decorators/extra-strict-throttle.decorator';
+import { StrictThrottle } from '../../common/decorators/strict-throttle.decorator';
+import { ExtraStrictThrottle } from '../../common/decorators/extra-strict-throttle.decorator';
 
 @ApiTags('Authentication')
 @Controller('auth')
