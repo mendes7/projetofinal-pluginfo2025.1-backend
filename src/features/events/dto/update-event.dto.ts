@@ -10,10 +10,13 @@ import {
   IsUrl,
   ValidateNested,
   IsBoolean,
+  Validate,
+  IsDecimal,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { CreateAttractionDto } from './create-attraction.dto';
 import { Decimal } from '@prisma/client/runtime/library';
+import { TransformDecimal } from 'src/common/decorators/decimal.decorator';
 
 export class UpdateEventDto extends PartialType(CreateEventDto) {
   @ApiPropertyOptional({
@@ -112,10 +115,14 @@ export class UpdateEventDto extends PartialType(CreateEventDto) {
   ticketNumber?: number;
 
   @ApiPropertyOptional({
-    description: 'Price of the ticket',
+    description: 'The ticket price of the event (with 2 decimal places)',
     example: 30.99,
+    type: 'number',
+    format: 'decimal',
+    minimum: 0.0,
   })
-  @IsNumber()
+  @Validate(IsDecimal)
+  @TransformDecimal()
   @IsOptional()
   ticketPrice?: Decimal;
 }

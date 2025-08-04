@@ -1,91 +1,140 @@
-import { Test } from '@nestjs/testing';
-import { UserService } from './user.service';
-import { IUserRepository } from './interfaces/user-repository.interface';
+import { Test, TestingModule } from '@nestjs/testing';
+import { UserController } from './user.controller';
+import { IUserService } from './interfaces/user-service.interface';
 import { CreateUserDto } from './dtos/user-create.dto';
-import { ConflictException } from '@nestjs/common';
-import { MailService } from '../../modules/mail/mail.service';
-import { UserWithEventCount } from './dtos/user-response.dto';
+import { UserResponseDto } from './dtos/user-response.dto';
+import { AuthUserDto } from '../auth/dtos/auth-response.dto';
 
-const mockMailService = {
-  sendInitialPassword: jest.fn().mockResolvedValue(true),
+const mockUserService: IUserService = {
+  create: jest.fn(),
+  search: jest.fn(),
+  update: jest.fn(),
+  delete: jest.fn(),
 };
 
-describe('UserService', () => {
-  let userService: UserService;
-  let userRepository: IUserRepository;
-
-  const mockUserFromRepo: UserWithEventCount = {
-    id: '1',
-    name: 'Test User',
-    email: 'test@example.com',
-    age: 25,
-    role: 'EVENT_OWNER',
-    image: 'https://avatars.githubusercontent.com/u/1021906?s=280&v=4',
-    createdAt: new Date(),
-    _count: { events: 5 },
-  };
-
-  const expectedUserResponse = {
-    id: '1',
-    name: 'Test User',
-    email: 'test@example.com',
-    age: 25,
-    role: 'EVENT_OWNER',
-    image: 'https://avatars.githubusercontent.com/u/1021906?s=280&v=4',
-    createdAt: mockUserFromRepo.createdAt,
-    eventsCreated: 5,
-  };
-
+describe('UserController', () => {
+  let userController: UserController;
   beforeEach(async () => {
-    const moduleRef = await Test.createTestingModule({
+    const module: TestingModule = await Test.createTestingModule({
+      controllers: [UserController],
       providers: [
-        UserService,
-        { provide: MailService, useValue: mockMailService },
         {
-          provide: IUserRepository,
-          useValue: {
-            create: jest.fn().mockResolvedValue(mockUserFromRepo),
-            findByEmail: jest.fn().mockResolvedValue(null),
-          },
+          provide: IUserService,
+          useValue: mockUserService,
         },
       ],
     }).compile();
-
-    userService = moduleRef.get<UserService>(UserService);
-    userRepository = moduleRef.get<IUserRepository>(IUserRepository);
+    userController = module.get<UserController>(UserController);
+    jest.clearAllMocks();
+  });
+  it('should be defined', () => {
+    expect(userController).toBeDefined();
   });
 
   describe('create', () => {
-    it('should create a new user', async () => {
+    it('should call userService.create with corret params and return the result', async () => {
       const createUserDto: CreateUserDto = {
         name: 'Test User',
         email: 'test@example.com',
         age: 25,
         image: 'https://avatars.githubusercontent.com/u/1021906?s=280&v=4',
       };
-
-      const requestingUser = { role: 'ADMIN' };
-      const result = await userService.create(createUserDto, requestingUser);
-      expect(result).toEqual(expectedUserResponse);
-    });
-
-    it('should throw ConflictException if email already exists', async () => {
-      jest
-        .spyOn(userRepository, 'findByEmail')
-        .mockResolvedValueOnce(mockUserFromRepo);
-
-      const createUserDto: CreateUserDto = {
-        name: 'Another User',
-        email: 'test@example.com',
+      const loggedUser: AuthUserDto = {
+        id: 'user-id',
+        role: 'ADMIN',
+        email: '',
+      };
+      const expectedResult: UserResponseDto = {
+        id: '1',
+        name: 'Test',
+        email: 'test@test.com',
         age: 30,
-        image: 'https://example.com/image.png',
+        image: '',
+        role: 'EVENT_OWNER',
+        eventsCreated: 0,
+        createdAt: new Date(),
       };
 
-      const requestingUser = { role: 'ADMIN' };
+      jest
+        .spyOn(mockUserService, 'create')
+        .mockResolvedValueOnce(expectedResult);
 
-      await expect(
-        userService.create(createUserDto, requestingUser),
-      ).rejects.toThrow(ConflictException);
+      const result = await userController.create(createUserDto, {
+        user: loggedUser,
+      });
+      expect(mockUserService.create).toHaveBeenCalledWith(
+        createUserDto,
+        loggedUser,
+      );
+      expect(result).toEqual(expectedResult);
+    });
+  });
+
+  describe('seach', () => {
+    it('should call userService.search with correct params and return the result', async () => {
+      const searchDto = { email: 'test@test.com' };
+      const expectedResult: UserResponseDto[] = [];
+      jest
+        .spyOn(mockUserService, 'search')
+        .mockResolvedValueOnce(expectedResult);
+      const result = await userController.search(searchDto);
+
+      expect(mockUserService.search).toHaveBeenCalledWith(searchDto);
+      expect(result).toEqual(expectedResult);
+    });
+  });
+
+  describe('update', () => {
+    it('should call userService.update with corret params and return the result', async () => {
+      const userIdToUpdate = 'user-to-update-id';
+      const updateUserDto = { name: 'Updated Name' };
+      const loggedUser: AuthUserDto = { id: '1', role: 'ADMIN', email: '' };
+      const expectedResult: UserResponseDto = {
+        id: userIdToUpdate,
+        name: 'Updated Name',
+        email: 'test@example.com',
+        age: 25,
+        role: 'EVENT_OWNER',
+        image: 'some-image.png',
+        createdAt: new Date(),
+        eventsCreated: 5,
+      };
+
+      jest
+        .spyOn(mockUserService, 'update')
+        .mockResolvedValueOnce(expectedResult);
+
+      const result = await userController.update(
+        userIdToUpdate,
+        { user: loggedUser },
+        updateUserDto,
+      );
+
+      expect(mockUserService.update).toHaveBeenCalledWith(
+        userIdToUpdate,
+        loggedUser,
+        updateUserDto,
+      );
+      expect(result).toEqual(expectedResult);
+    });
+  });
+
+  describe('delete', () => {
+    it('should call userService.delete with correct params', async () => {
+      const userIdToDelete = 'user-to-delete-id';
+      const loggedUser: AuthUserDto = {
+        id: 'admin-id',
+        role: 'ADMIN',
+        email: '',
+      };
+      jest.spyOn(mockUserService, 'delete').mockResolvedValueOnce(undefined);
+
+      await userController.delete(userIdToDelete, { user: loggedUser });
+
+      expect(mockUserService.delete).toHaveBeenCalledWith(
+        userIdToDelete,
+        loggedUser,
+      );
     });
   });
 });
