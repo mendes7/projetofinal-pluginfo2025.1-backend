@@ -2,7 +2,8 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { AuthController } from './auth.controller';
 import { IAuthService } from './interfaces/auth-service.interface';
 import { LoginDto } from './dtos/auth-login.dto';
-import { LoginResponseDto } from './dtos/auth-response.dto';
+import { AuthUserDto, LoginResponseDto } from './dtos/auth-response.dto';
+import { RequestPasswordResetDto } from './dtos/request-password-reset.dto';
 
 const mockAuthService: IAuthService = {
   login: jest.fn(),
@@ -43,6 +44,43 @@ describe('AuthController', () => {
 
       expect(mockAuthService.login).toHaveBeenCalledWith(loginDto);
       expect(result).toEqual(expectResult);
+    });
+  });
+
+  describe('getProfile', () => {
+    it('should return the user data from the request', () => {
+      const mockUser: AuthUserDto = {
+        id: '1',
+        email: 'test@test.com',
+        role: 'EVENT_OWNER',
+      };
+      const mockRequest = { user: mockUser };
+
+      const result = authController.getProfile(mockRequest);
+
+      expect(result).toEqual(mockUser);
+    });
+  });
+
+  describe('requestReset', () => {
+    it('should call authService.requestPasswordReset and return a success message', async () => {
+      const requestResetDto: RequestPasswordResetDto = {
+        email: 'test@test.com',
+      };
+      jest
+        .spyOn(mockAuthService, 'requestPasswordReset')
+        .mockResolvedValueOnce(undefined);
+
+      const result = await authController.requestReset(requestResetDto);
+
+      expect(mockAuthService.requestPasswordReset).toHaveBeenCalledWith(
+        requestResetDto.email,
+      );
+      expect(result).toEqual({
+        success: true,
+        message:
+          'If this email is registered, you will receive a reset link shortly',
+      });
     });
   });
 });
