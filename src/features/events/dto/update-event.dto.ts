@@ -1,4 +1,5 @@
 import { ApiPropertyOptional, PartialType } from '@nestjs/swagger';
+import { OmitType } from '@nestjs/mapped-types';
 import { CreateEventDto } from './create-event.dto';
 import {
   IsArray,
@@ -18,7 +19,47 @@ import { CreateAttractionDto } from './create-attraction.dto';
 import { Decimal } from '@prisma/client/runtime/library';
 import { TransformDecimal } from 'src/common/decorators/decimal.decorator';
 
-export class UpdateEventDto extends PartialType(CreateEventDto) {
+export class UpdateTicketTypeDto {
+  @IsOptional()
+  @IsString()
+  @ApiPropertyOptional({
+    description:
+      'ID of an existing ticket type (when provided, updates the existing type instead of creating a new one)',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+    required: false,
+  })
+  id?: string;
+
+  @IsOptional()
+  @IsString()
+  @ApiPropertyOptional({
+    description: 'Name of the ticket type',
+    example: 'Inteira',
+  })
+  name?: string;
+
+  @IsOptional()
+  @Validate(IsDecimal)
+  @TransformDecimal()
+  @ApiPropertyOptional({
+    description: 'Price of the ticket type',
+    example: 50.0,
+    type: 'number',
+  })
+  price?: Decimal;
+
+  @IsOptional()
+  @IsNumber()
+  @ApiPropertyOptional({
+    description: 'Total quantity available',
+    example: 100,
+  })
+  quantity?: number;
+}
+
+export class UpdateEventDto extends PartialType(
+  OmitType(CreateEventDto, ['ticketTypes', 'attractions'] as const),
+) {
   @ApiPropertyOptional({
     description: 'Name of the event',
     example: 'Event Name',
@@ -98,31 +139,22 @@ export class UpdateEventDto extends PartialType(CreateEventDto) {
   @IsOptional()
   attractions?: CreateAttractionDto[];
 
-  @ApiPropertyOptional({
-    description: 'Type of ticket',
-    example: 'Meia Entrada',
-  })
-  @IsString()
   @IsOptional()
-  ticketType?: string;
-
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => UpdateTicketTypeDto)
   @ApiPropertyOptional({
-    description: 'Number of tickets available',
-    example: 100,
+    description: 'Ticket types for the event',
+    type: [UpdateTicketTypeDto],
+    example: [
+      {
+        id: '123e4567-e89b-12d3-a456-426614174000',
+        name: 'Inteira Atualizada',
+        price: 50.0,
+        quantity: 100,
+      },
+      { name: 'Meia', price: 25.0, quantity: 50 },
+    ],
   })
-  @IsNumber()
-  @IsOptional()
-  ticketNumber?: number;
-
-  @ApiPropertyOptional({
-    description: 'The ticket price of the event (with 2 decimal places)',
-    example: 30.99,
-    type: 'number',
-    format: 'decimal',
-    minimum: 0.0,
-  })
-  @Validate(IsDecimal)
-  @TransformDecimal()
-  @IsOptional()
-  ticketPrice?: Decimal;
+  ticketTypes?: UpdateTicketTypeDto[];
 }

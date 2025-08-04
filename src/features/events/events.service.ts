@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ForbiddenException,
   Inject,
   Injectable,
@@ -12,7 +13,10 @@ import { ResponseEventDto } from './dto/response-event.dto';
 import { IEventRepository } from './interface/event-repository.interface';
 import { SearchEventDto } from './dto/search-event.dto';
 import { PaginatedEventsResponseDto } from './dto/paginated-response.dto';
-import { StatsResponseDto } from './dto/stats-response.dto';
+import {
+  CreatorStatsResponseDto,
+  StatsResponseDto,
+} from './dto/stats-response.dto';
 import { Cache } from 'cache-manager';
 
 @Injectable()
@@ -29,7 +33,9 @@ export class EventsService implements IEventService {
     if (loggedUser.role !== 'EVENT_OWNER') {
       throw new ForbiddenException('You are not allowed to create an event');
     }
-    const { attractions, ...eventData } = createEventDto;
+
+    const { attractions, ticketTypes, ...eventData } = createEventDto;
+
     const event = await this.eventRepository.create({
       ...eventData,
       User: {
@@ -40,7 +46,14 @@ export class EventsService implements IEventService {
       attractions: {
         create: attractions,
       },
+      ticketTypes: {
+        create: ticketTypes.map((ticketType) => ({
+          ...ticketType,
+          sold: 0,
+        })),
+      },
     });
+
     return event;
   }
 
@@ -94,12 +107,21 @@ export class EventsService implements IEventService {
     if (!event) {
       throw new NotFoundException('Event not found');
     }
-    if (loggedUser.role !== 'EVENT_OWNER') {
+    if (loggedUser.role !== 'EVENT_OWNER' || event.userId !== loggedUser.id) {
       throw new ForbiddenException('You are not allowed to update this event');
     }
-    if (event.userId !== loggedUser.id) {
-      throw new ForbiddenException('You are not allowed to update this event');
+    if (updateEventDto.ticketTypes) {
+      const existingTypes =
+        await this.eventRepository.findTicketTypesByEvent(id);
+      updateEventDto.ticketTypes.forEach((t) => {
+        if (t.id && !existingTypes.some((et) => et.id === t.id)) {
+          throw new BadRequestException(
+            `TicketType ${t.id} don't exist for this event`,
+          );
+        }
+      });
     }
+
     return await this.eventRepository.update(id, updateEventDto);
   }
 
@@ -117,7 +139,14 @@ export class EventsService implements IEventService {
     await this.eventRepository.delete(id);
   }
 
-  async getStats(): Promise<StatsResponseDto> {
+  async getStats(loggedUser: {
+    id: string;
+    role: string;
+  }): Promise<StatsResponseDto> {
+    if (loggedUser.role !== 'ADMIN') {
+      throw new ForbiddenException('You are not allowed to access stats');
+    }
+
     const CACHE_KEY = 'events_stats';
 
     const cachedStats =
@@ -127,6 +156,22 @@ export class EventsService implements IEventService {
     }
 
     const stats = await this.eventRepository.getStats();
+
+    await this.cacheManager.set(CACHE_KEY, stats, 3600000);
+
+    return stats;
+  }
+
+  async getCreatorStats(userId: string): Promise<CreatorStatsResponseDto> {
+    const CACHE_KEY = 'creator_events_stats';
+
+    const cachedStats =
+      await this.cacheManager.get<CreatorStatsResponseDto>(CACHE_KEY);
+    if (cachedStats) {
+      return cachedStats;
+    }
+
+    const stats = await this.eventRepository.getCreatorStats(userId);
 
     await this.cacheManager.set(CACHE_KEY, stats, 3600000);
 

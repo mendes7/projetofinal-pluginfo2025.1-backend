@@ -3,11 +3,62 @@ import { Type } from 'class-transformer';
 import { CreateAttractionDto } from './create-attraction.dto';
 import { Attraction } from '@prisma/client';
 import { Decimal } from '@prisma/client/runtime/library';
+import { IsEmailField } from 'src/common/decorators/email.decorator';
 
 export class EventOwnerDto {
+  @ApiProperty({
+    description: 'User name',
+    example: 'Creator Name',
+  })
   name: string;
+
+  @IsEmailField()
   email: string;
+
+  @ApiProperty({
+    description: 'User image URL',
+    example: 'image.jpg',
+  })
   image: string;
+}
+
+export class ResponseTicketTypeDto {
+  @ApiProperty({
+    description: 'The id of the ticket type',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  id: string;
+
+  @ApiProperty({
+    description: 'The name of the ticket type',
+    example: 'Inteira',
+  })
+  name: string;
+
+  @ApiProperty({
+    description: 'The price of the ticket type',
+    example: 50.0,
+    type: 'number',
+  })
+  price: Decimal;
+
+  @ApiProperty({
+    description: 'Total quantity available',
+    example: 100,
+  })
+  quantity: number;
+
+  @ApiProperty({
+    description: 'Number of tickets sold',
+    example: 0,
+  })
+  sold: number;
+
+  @ApiProperty({
+    description: 'Creation date of the ticket type',
+    example: '2025-10-28T20:00:00.000Z',
+  })
+  createdAt: Date;
 }
 
 export class ResponseEventDto {
@@ -32,7 +83,7 @@ export class ResponseEventDto {
 
   @ApiProperty({
     description: 'The image of the event (URL)',
-    example: 'https://example.  com/image.jpg',
+    example: 'https://example.com/image.jpg',
   })
   image: string;
 
@@ -57,6 +108,7 @@ export class ResponseEventDto {
   @ApiProperty({
     description: 'The complement of the address',
     example: 'Second floor',
+    required: false,
   })
   complement?: string | null;
 
@@ -80,35 +132,20 @@ export class ResponseEventDto {
   attractions: Attraction[];
 
   @ApiProperty({
-    description: 'The ticket type of the event',
-    example: 'Meia Entrada',
+    description: 'The ticket types available for this event',
+    type: [ResponseTicketTypeDto],
   })
-  ticketType: string;
+  ticketTypes: ResponseTicketTypeDto[];
 
   @ApiProperty({
-    description: 'The ticket number of the event',
-    example: 100,
-  })
-  ticketNumber: number;
-
-  @ApiProperty({
-    description: 'The ticket price of the event',
-    example: 30.99,
-  })
-  ticketPrice: Decimal;
-
-  @ApiProperty({
-    description: 'Number of tickets sold',
-    example: 50,
-  })
-  ticketSold: number;
-
-  @ApiProperty({
-    description: 'The user id of the user that created the event',
+    description: 'The id of the user that created the event',
     example: '123e4567-e89b-12d3-a456-426614174000',
   })
   userId: string;
 
+  @ApiProperty({
+    type: EventOwnerDto,
+  })
   User: EventOwnerDto;
 }
 
@@ -123,17 +160,25 @@ export const SAFE_EVENT_SELECT = {
   complement: true,
   active: true,
   category: true,
-  attractions: true,
-  ticketType: true,
-  ticketNumber: true,
-  ticketPrice: true,
-  ticketSold: true,
   userId: true,
+  createdAt: true,
+  updatedAt: true,
+  attractions: true,
   User: {
     select: {
       name: true,
       image: true,
       email: true,
+    },
+  },
+  ticketTypes: {
+    select: {
+      id: true,
+      name: true,
+      price: true,
+      quantity: true,
+      sold: true,
+      createdAt: true,
     },
   },
 };

@@ -17,6 +17,35 @@ import { CreateAttractionDto } from './create-attraction.dto';
 import { Decimal } from '@prisma/client/runtime/library';
 import { TransformDecimal } from 'src/common/decorators/decimal.decorator';
 
+export class CreateTicketTypeDto {
+  @IsNotEmpty()
+  @IsString()
+  @ApiProperty({
+    description: 'Name of the ticket type',
+    example: 'Inteira',
+  })
+  name: string;
+
+  @IsNotEmpty()
+  @Validate(IsDecimal)
+  @TransformDecimal()
+  @ApiProperty({
+    description: 'Price of the ticket type',
+    example: 50.0,
+    type: 'number',
+    format: 'decimal',
+  })
+  price: Decimal;
+
+  @IsNotEmpty()
+  @IsNumber()
+  @ApiProperty({
+    description: 'Total quantity available',
+    example: 100,
+  })
+  quantity: number;
+}
+
 export class CreateEventDto {
   @IsNotEmpty()
   @IsString()
@@ -97,30 +126,17 @@ export class CreateEventDto {
   attractions: CreateAttractionDto[];
 
   @IsNotEmpty()
-  @IsString()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @ArrayMinSize(1)
+  @Type(() => CreateTicketTypeDto)
   @ApiProperty({
-    description: 'The ticket type of the event',
-    example: 'Meia Entrada',
+    description: 'Ticket types for the event',
+    type: [CreateTicketTypeDto],
+    example: [
+      { name: 'Inteira', price: 50.0, quantity: 100 },
+      { name: 'Meia', price: 25.0, quantity: 50 },
+    ],
   })
-  ticketType: string;
-
-  @IsNotEmpty()
-  @IsNumber()
-  @ApiProperty({
-    description: 'The ticket number of the event',
-    example: 100,
-  })
-  ticketNumber: number;
-
-  @IsNotEmpty()
-  @Validate(IsDecimal)
-  @TransformDecimal()
-  @ApiProperty({
-    description: 'The ticket price of the event (with 2 decimal places)',
-    example: 30.99,
-    type: 'number',
-    format: 'decimal',
-    minimum: 0.0,
-  })
-  ticketPrice: Decimal;
+  ticketTypes: CreateTicketTypeDto[];
 }
