@@ -12,7 +12,7 @@ import { LoginDto } from './dtos/auth-login.dto';
 import { IAuthService } from './interfaces/auth-service.interface';
 import { IAuthRepository } from './interfaces/auth-repository.interface';
 import { AuthUserDto } from './dtos/auth-response.dto';
-import { MailService } from 'src/modules/mail/mail.service';
+import { MailService } from '../../modules/mail/mail.service';
 
 @Injectable()
 export class AuthService implements IAuthService {
