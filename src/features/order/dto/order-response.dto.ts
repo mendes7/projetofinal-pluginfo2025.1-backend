@@ -25,13 +25,42 @@ export class EventOrderResponseDto {
   @IsNotEmpty()
   name: string;
 
-  @ApiProperty({
-    description: 'The ticket price of the event',
-    example: 30.99,
-  })
-  ticketPrice: Decimal;
+  @ApiProperty({ description: 'Event date' })
+  date: Date;
 
   constructor(partial: Partial<EventOrderResponseDto>) {
+    Object.assign(this, partial);
+  }
+}
+
+export class TicketTypeOrderResponseDto {
+  @ApiProperty({
+    description: 'Ticket type ID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  @IsUUID()
+  id: string;
+
+  @ApiProperty({
+    description: 'Ticket type name',
+    example: 'VIP',
+  })
+  @IsString()
+  name: string;
+
+  @ApiProperty({
+    description: 'Ticket price',
+    example: 100.5,
+  })
+  price: Decimal;
+
+  @ApiProperty({
+    description: 'Associated event',
+    type: EventOrderResponseDto,
+  })
+  event: EventOrderResponseDto;
+
+  constructor(partial: Partial<TicketTypeOrderResponseDto>) {
     Object.assign(this, partial);
   }
 }
@@ -52,11 +81,15 @@ export class TicketOrderResponseDto {
   @IsNotEmpty()
   code: string;
 
+  @ApiProperty({ description: 'Ticket type ID' })
+  @IsUUID()
+  ticketTypeId: string;
+
   @ApiProperty({
-    description: 'Associated event',
-    type: EventOrderResponseDto,
+    description: 'Associated ticket type',
+    type: () => TicketTypeOrderResponseDto,
   })
-  event: EventOrderResponseDto;
+  ticketType: TicketTypeOrderResponseDto;
 
   constructor(partial: Partial<TicketOrderResponseDto>) {
     Object.assign(this, partial);
@@ -94,6 +127,13 @@ export class OrderResponseDto {
   buyerEmail: string;
 
   @ApiProperty({
+    description: 'Total order amount',
+    example: 250.5,
+    type: 'number',
+  })
+  total: Decimal;
+
+  @ApiProperty({
     description: 'Buyer CPF',
     example: '12345678901',
   })
@@ -118,15 +158,24 @@ export const ORDER_WITH_TICKETS_AND_EVENTS_SELECT = {
   buyerName: true,
   buyerEmail: true,
   buyerCPF: true,
+  total: true,
   tickets: {
     select: {
       id: true,
       code: true,
-      event: {
+      ticketTypeId: true,
+      ticketType: {
         select: {
           id: true,
           name: true,
-          ticketPrice: true,
+          price: true,
+          event: {
+            select: {
+              id: true,
+              name: true,
+              date: true,
+            },
+          },
         },
       },
     },
@@ -140,4 +189,6 @@ export class EventAvailabilityDto {
   availableQuantity?: number;
   availableTickets: number;
   totalTickets: number;
+  eventName?: string;
+  ticketTypeName?: string;
 }

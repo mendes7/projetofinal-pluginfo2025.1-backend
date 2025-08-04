@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from 'src/database/prisma.service';
 import { IOrderRepository } from '../interfaces/order-repository.interface';
-import { Event, Prisma } from '@prisma/client';
+import { Prisma } from '@prisma/client';
 import {
   EventAvailabilityDto,
   ORDER_WITH_TICKETS_AND_EVENTS_SELECT,
@@ -22,48 +22,75 @@ export class PrismaOrderRepository implements IOrderRepository {
     return order ? new OrderResponseDto(order) : null;
   }
 
-  async findEventsAvailability(
-    items: Array<{ eventId: string; quantity: number }>,
+  async findTicketTypesAvailability(
+    items: Array<{ ticketTypeId: string; quantity: number }>,
   ): Promise<EventAvailabilityDto[]> {
-    const eventIds = items.map((item) => item.eventId);
+    const ticketTypeIds = items.map((item) => item.ticketTypeId);
 
-    const events = await this.prisma.event.findMany({
-      where: { id: { in: eventIds } },
-      select: { id: true, ticketSold: true, ticketNumber: true },
+    const ticketTypes = await this.prisma.ticketType.findMany({
+      where: { id: { in: ticketTypeIds } },
+      select: {
+        id: true,
+        name: true,
+        sold: true,
+        quantity: true,
+        event: { select: { name: true } },
+      },
     });
 
     return items.map((item) => {
-      const event = events.find((e) => e.id === item.eventId);
+      const ticketType = ticketTypes.find((tt) => tt.id === item.ticketTypeId);
 
-      if (!event) {
+      if (!ticketType) {
         return {
-          id: item.eventId,
+          id: item.ticketTypeId,
           isAvailable: false,
           requestedQuantity: item.quantity,
           availableTickets: 0,
-          totalTickets: 0,
+          totalTickets: -1,
+          eventName: undefined,
+          ticketTypeName: undefined,
         };
       }
 
       return {
-        id: item.eventId,
-        isAvailable: event.ticketSold + item.quantity <= event.ticketNumber,
+        id: item.ticketTypeId,
+        isAvailable: ticketType.sold + item.quantity <= ticketType.quantity,
         requestedQuantity: item.quantity,
-        availableTickets: event.ticketNumber - event.ticketSold,
-        totalTickets: event.ticketNumber,
+        availableTickets: ticketType.quantity - ticketType.sold,
+        totalTickets: ticketType.quantity,
+        eventName: ticketType.event.name,
+        ticketTypeName: ticketType.name,
       };
     });
   }
 
   async createOrderWithTickets(orderData: CreateOrderDto): Promise<string> {
     return this.prisma.$transaction(async (tx) => {
-      const { items, ...orderInfo } = orderData;
-
-      const order = await tx.order.create({
-        data: orderInfo,
+      const ticketTypes = await tx.ticketType.findMany({
+        where: {
+          id: { in: orderData.items.map((i) => i.ticketTypeId) },
+        },
+        select: { id: true, price: true },
       });
 
-      await this.createTicketsForOrder(tx, order.id, items);
+      const total = orderData.items.reduce((sum, item) => {
+        const ticketType = ticketTypes.find(
+          (tt) => tt.id === item.ticketTypeId,
+        );
+        return sum + (ticketType?.price.toNumber() || 0) * item.quantity;
+      }, 0);
+
+      const order = await tx.order.create({
+        data: {
+          buyerName: orderData.buyerName,
+          buyerEmail: orderData.buyerEmail,
+          buyerCPF: orderData.buyerCPF,
+          total,
+        },
+      });
+
+      await this.createTicketsForOrder(tx, order.id, orderData.items);
 
       return order.id;
     });
@@ -72,19 +99,19 @@ export class PrismaOrderRepository implements IOrderRepository {
   private async createTicketsForOrder(
     tx: Prisma.TransactionClient,
     orderId: string,
-    items: Array<{ eventId: string; quantity: number }>,
+    items: Array<{ ticketTypeId: string; quantity: number }>,
   ): Promise<void> {
     for (const item of items) {
-      await tx.event.update({
-        where: { id: item.eventId },
-        data: { ticketSold: { increment: item.quantity } },
+      await tx.ticketType.update({
+        where: { id: item.ticketTypeId },
+        data: { sold: { increment: item.quantity } },
       });
     }
 
     const allTickets = items.flatMap((item) =>
       Array.from({ length: item.quantity }, () => ({
         orderId,
-        eventId: item.eventId,
+        ticketTypeId: item.ticketTypeId,
       })),
     );
 

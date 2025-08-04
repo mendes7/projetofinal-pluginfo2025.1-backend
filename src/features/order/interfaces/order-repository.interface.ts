@@ -8,8 +8,8 @@ export abstract class IOrderRepository {
   abstract findByIdWithDetails(
     orderId: string,
   ): Promise<OrderResponseDto | null>;
-  abstract findEventsAvailability(
-    items: Array<{ eventId: string; quantity: number }>,
+  abstract findTicketTypesAvailability(
+    items: Array<{ ticketTypeId: string; quantity: number }>,
   ): Promise<EventAvailabilityDto[]>;
   abstract createOrderWithTickets(orderData: CreateOrderDto): Promise<string>;
 }

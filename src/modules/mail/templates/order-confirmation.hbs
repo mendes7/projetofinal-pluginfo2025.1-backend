@@ -13,15 +13,17 @@
   <thead>
     <tr>
       <th>Evento</th>
+      <th>Tipo de Ingresso</th>
       <th>Quantidade</th>
       <th>Preço Unitário</th>
       <th>Subtotal</th>
     </tr>
   </thead>
   <tbody>
-    {{#each eventGroups}}
+    {{#each ticketTypeGroups}}
       <tr>
         <td>{{this.eventName}}</td>
+        <td>{{this.ticketTypeName}}</td>
         <td>{{this.quantity}}</td>
         <td>R$ {{this.ticketPrice}}</td>
         <td>R$ {{this.subtotal}}</td>
@@ -30,7 +32,7 @@
   </tbody>
   <tfoot>
     <tr>
-      <td colspan='3' style='text-align: right;'><strong>Total:</strong></td>
+      <td colspan='4' style='text-align: right;'><strong>Total:</strong></td>
       <td><strong>R$ {{totalAmount}}</strong></td>
     </tr>
   </tfoot>
@@ -39,7 +41,11 @@
 <h2>Seus Ingressos</h2>
 <ul>
   {{#each tickets}}
-    <li>{{this.event.name}}: {{this.code}}</li>
+    <li>
+      {{this.event.name}}
+      ({{this.ticketType.name}}):
+      {{this.code}}
+    </li>
   {{/each}}
 </ul>
 

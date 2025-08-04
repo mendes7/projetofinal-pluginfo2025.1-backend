@@ -16,10 +16,10 @@ class OrderItemDto {
   @IsNotEmpty()
   @IsUUID()
   @ApiProperty({
-    description: 'The ID of the event',
+    description: 'The ID of the ticket type',
     example: '123e4567-e89b-12d3-a456-426614174000',
   })
-  eventId: string;
+  ticketTypeId: string;
 
   @IsNotEmpty()
   @IsInt()

@@ -25,7 +25,10 @@ import { ResponseEventDto } from './dto/response-event.dto';
 import { SearchEventDto } from './dto/search-event.dto';
 import { ApiResponses } from 'src/common/swagger/api-responses';
 import { AuthUserDto } from '../auth/dtos/auth-response.dto';
-import { StatsResponseDto } from './dto/stats-response.dto';
+import {
+  CreatorStatsResponseDto,
+  StatsResponseDto,
+} from './dto/stats-response.dto';
 
 @ApiBearerAuth()
 @ApiTags('Events')
@@ -109,6 +112,7 @@ export class EventsController {
     return this.eventsService.delete(id, loggedUser);
   }
 
+  @UseGuards(AuthGuard('jwt'))
   @Get('stats')
   @ApiOperation({
     summary: 'Get platform statistics',
@@ -124,7 +128,37 @@ export class EventsController {
     status: 500,
     description: 'Internal server error',
   })
-  async getStats(): Promise<StatsResponseDto> {
-    return this.eventsService.getStats();
+  async getStats(
+    @Request() req: { user: AuthUserDto },
+  ): Promise<StatsResponseDto> {
+    const loggedUser = req.user;
+    return this.eventsService.getStats(loggedUser);
+  }
+
+  @UseGuards(AuthGuard('jwt'))
+  @Get('/creator-stats')
+  @ApiOperation({
+    summary: 'Get creator statistics',
+    description:
+      'Returns metrics about a specific event creator including events created, next event, tickets sold and revenue generated',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Creator statistics retrieved successfully',
+    type: CreatorStatsResponseDto,
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Creator not found',
+  })
+  @ApiResponse({
+    status: 500,
+    description: 'Internal server error',
+  })
+  async getCreatorStats(
+    @Request() req: { user: AuthUserDto },
+  ): Promise<CreatorStatsResponseDto> {
+    const loggedUser = req.user;
+    return this.eventsService.getCreatorStats(loggedUser.id);
   }
 }
