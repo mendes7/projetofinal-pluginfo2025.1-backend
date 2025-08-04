@@ -147,33 +147,33 @@ export class EventsService implements IEventService {
       throw new ForbiddenException('You are not allowed to access stats');
     }
 
-    const CACHE_KEY = 'events_stats';
+    // const CACHE_KEY = 'events_stats';
 
-    const cachedStats =
-      await this.cacheManager.get<StatsResponseDto>(CACHE_KEY);
-    if (cachedStats) {
-      return cachedStats;
-    }
+    // const cachedStats =
+    //   await this.cacheManager.get<StatsResponseDto>(CACHE_KEY);
+    // if (cachedStats) {
+    //   return cachedStats;
+    // }
 
     const stats = await this.eventRepository.getStats();
 
-    await this.cacheManager.set(CACHE_KEY, stats, 3600000);
+    // await this.cacheManager.set(CACHE_KEY, stats, 3600000);
 
     return stats;
   }
 
   async getCreatorStats(userId: string): Promise<CreatorStatsResponseDto> {
-    const CACHE_KEY = 'creator_events_stats';
+    // const CACHE_KEY = 'creator_events_stats';
 
-    const cachedStats =
-      await this.cacheManager.get<CreatorStatsResponseDto>(CACHE_KEY);
-    if (cachedStats) {
-      return cachedStats;
-    }
+    // const cachedStats =
+    //   await this.cacheManager.get<CreatorStatsResponseDto>(CACHE_KEY);
+    // if (cachedStats) {
+    //   return cachedStats;
+    // }
 
     const stats = await this.eventRepository.getCreatorStats(userId);
 
-    await this.cacheManager.set(CACHE_KEY, stats, 3600000);
+    // await this.cacheManager.set(CACHE_KEY, stats, 3600000);
 
     return stats;
   }
