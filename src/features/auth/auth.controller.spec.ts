@@ -4,6 +4,7 @@ import { IAuthService } from './interfaces/auth-service.interface';
 import { LoginDto } from './dtos/auth-login.dto';
 import { AuthUserDto, LoginResponseDto } from './dtos/auth-response.dto';
 import { RequestPasswordResetDto } from './dtos/request-password-reset.dto';
+import { ResetPasswordDto } from './dtos/reset-password.dto';
 
 const mockAuthService: IAuthService = {
   login: jest.fn(),
@@ -81,6 +82,26 @@ describe('AuthController', () => {
         message:
           'If this email is registered, you will receive a reset link shortly',
       });
+    });
+  });
+
+  describe('resetPassword', () => {
+    it('should call authService.resetPassword and return a success message', async () => {
+      const resetDto: ResetPasswordDto = {
+        token: 'valid-token',
+        newPassword: 'newPassword123',
+      };
+      jest
+        .spyOn(mockAuthService, 'resetPassword')
+        .mockResolvedValueOnce(undefined);
+
+      const result = await authController.resetPassword(resetDto);
+
+      expect(mockAuthService.resetPassword).toHaveBeenCalledWith(
+        resetDto.token,
+        resetDto.newPassword,
+      );
+      expect(result).toEqual({ message: 'Password successfully reset' });
     });
   });
 });
