@@ -5,7 +5,10 @@ import {
 } from '@nestjs/common';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { IOrderService } from './interfaces/order-service.interface';
-import { OrderResponseDto } from './dto/order-response.dto';
+import {
+  OrderAvailabilityResponseDto,
+  TicketAvailabilityErrorDto,
+} from './dto/order-response.dto';
 import { IOrderRepository } from './interfaces/order-repository.interface';
 import { MailService } from 'src/modules/mail/mail.service';
 
@@ -16,7 +19,7 @@ export class OrderService implements IOrderService {
     private readonly mailService: MailService,
   ) {}
 
-  async create(data: CreateOrderDto): Promise<OrderResponseDto> {
+  async create(data: CreateOrderDto): Promise<OrderAvailabilityResponseDto> {
     if (!data.items?.length) {
       throw new BadRequestException('Items are required');
     }
@@ -24,20 +27,37 @@ export class OrderService implements IOrderService {
     const ticketTypesAvailability =
       await this.orderRepository.findTicketTypesAvailability(data.items);
 
+    const errors: TicketAvailabilityErrorDto[] = [];
+
     ticketTypesAvailability.forEach((ticketType) => {
       if (ticketType.totalTickets === -1) {
-        throw new BadRequestException(
-          `Ticket type ${ticketType.id} doesn't exist`,
-        );
-      }
-      if (!ticketType.isAvailable) {
-        throw new BadRequestException(
-          `Ingressos esgotados para ${ticketType.ticketTypeName} no evento ${ticketType.eventName}. ` +
-            `Solicitados: ${ticketType.requestedQuantity}, ` +
-            `Disponíveis: ${ticketType.availableTickets}`,
-        );
+        errors.push({
+          ticketTypeId: ticketType.id,
+          requestedQuantity: ticketType.requestedQuantity,
+          availableTickets: 0,
+          totalTickets: -1,
+          errorType: 'NOT_FOUND',
+        });
+      } else if (!ticketType.isAvailable) {
+        errors.push({
+          ticketTypeId: ticketType.id,
+          ticketTypeName: ticketType.ticketTypeName,
+          eventName: ticketType.eventName,
+          requestedQuantity: ticketType.requestedQuantity,
+          availableTickets: ticketType.availableTickets,
+          totalTickets: ticketType.totalTickets,
+          errorType: 'SOLD_OUT',
+        });
       }
     });
+
+    if (errors.length > 0) {
+      return {
+        hasErrors: true,
+        errors,
+        order: undefined,
+      };
+    }
 
     const createdOrderId =
       await this.orderRepository.createOrderWithTickets(data);
@@ -50,6 +70,10 @@ export class OrderService implements IOrderService {
 
     await this.mailService.sendOrderConfirmation(order.buyerEmail, order);
 
-    return order;
+    return {
+      hasErrors: false,
+      errors: [],
+      order,
+    };
   }
 }
