@@ -5,6 +5,11 @@ import {
   IsDateString,
   IsEmail,
   IsString,
+  IsBoolean,
+  IsNumber,
+  IsOptional,
+  IsIn,
+  IsArray,
 } from 'class-validator';
 import { Prisma } from '@prisma/client';
 import { Decimal } from '@prisma/client/runtime/library';
@@ -51,6 +56,8 @@ export class TicketTypeOrderResponseDto {
   @ApiProperty({
     description: 'Ticket price',
     example: 100.5,
+    type: 'number',
+    format: 'decimal',
   })
   price: Decimal;
 
@@ -183,12 +190,147 @@ export const ORDER_WITH_TICKETS_AND_EVENTS_SELECT = {
 } satisfies Prisma.OrderSelect;
 
 export class EventAvailabilityDto {
+  @ApiProperty({
+    description: 'Ticket type ID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  @IsString()
   id: string;
+
+  @ApiProperty({
+    description: 'Indicates if the requested quantity is available',
+    example: true,
+  })
+  @IsBoolean()
   isAvailable: boolean;
+
+  @ApiProperty({
+    description: 'Quantity of tickets requested',
+    example: 2,
+  })
+  @IsNumber()
   requestedQuantity: number;
+
+  @ApiProperty({
+    description: 'Available quantity (alias for availableTickets)',
+    example: 10,
+    required: false,
+  })
+  @IsNumber()
+  @IsOptional()
   availableQuantity?: number;
+
+  @ApiProperty({
+    description: 'Number of available tickets',
+    example: 10,
+  })
+  @IsNumber()
   availableTickets: number;
+
+  @ApiProperty({
+    description:
+      'Total number of tickets for this type (-1 if ticket type does not exist)',
+    example: 100,
+  })
+  @IsNumber()
   totalTickets: number;
+
+  @ApiProperty({
+    description: 'Event name',
+    example: 'Super Music Festival',
+    required: false,
+  })
+  @IsString()
+  @IsOptional()
   eventName?: string;
+
+  @ApiProperty({
+    description: 'Ticket type name',
+    example: 'VIP Pass',
+    required: false,
+  })
+  @IsString()
+  @IsOptional()
   ticketTypeName?: string;
+}
+
+export class TicketAvailabilityErrorDto {
+  @ApiProperty({
+    description: 'ID of the ticket type with availability issue',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  @IsString()
+  ticketTypeId: string;
+
+  @ApiProperty({
+    description: 'Name of the ticket type',
+    example: 'General Admission',
+    required: false,
+  })
+  @IsString()
+  @IsOptional()
+  ticketTypeName?: string;
+
+  @ApiProperty({
+    description: 'Name of the event',
+    example: 'Annual Tech Conference',
+    required: false,
+  })
+  @IsString()
+  @IsOptional()
+  eventName?: string;
+
+  @ApiProperty({
+    description: 'Quantity of tickets requested',
+    example: 3,
+  })
+  @IsNumber()
+  requestedQuantity: number;
+
+  @ApiProperty({
+    description: 'Number of available tickets',
+    example: 1,
+  })
+  @IsNumber()
+  availableTickets: number;
+
+  @ApiProperty({
+    description:
+      'Total number of tickets for this type (-1 if ticket type does not exist)',
+    example: 100,
+  })
+  @IsNumber()
+  totalTickets: number;
+
+  @ApiProperty({
+    description: 'Type of availability error',
+    enum: ['NOT_FOUND', 'SOLD_OUT'],
+    example: 'SOLD_OUT',
+  })
+  @IsIn(['NOT_FOUND', 'SOLD_OUT'])
+  errorType: 'NOT_FOUND' | 'SOLD_OUT';
+}
+
+export class OrderAvailabilityResponseDto {
+  @ApiProperty({
+    description: 'Indicates if there were any availability errors',
+    example: false,
+  })
+  @IsBoolean()
+  hasErrors: boolean;
+
+  @ApiProperty({
+    description: 'List of availability errors, if any',
+    type: [TicketAvailabilityErrorDto],
+  })
+  @IsArray()
+  errors: TicketAvailabilityErrorDto[];
+
+  @ApiProperty({
+    description: 'Order details (only present if no errors)',
+    type: OrderResponseDto,
+    required: false,
+  })
+  @IsOptional()
+  order?: OrderResponseDto;
 }

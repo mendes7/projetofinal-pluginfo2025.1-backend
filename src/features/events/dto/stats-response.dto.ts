@@ -44,7 +44,7 @@ export class CreatorStatsResponseDto {
 
   @ApiProperty({
     description: 'Next upcoming event details',
-    type: Event,
+    type: ResponseEventDto,
     required: false,
   })
   @IsOptional()
