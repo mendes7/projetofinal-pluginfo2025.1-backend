@@ -78,7 +78,9 @@ export class PrismaOrderRepository implements IOrderRepository {
         const ticketType = ticketTypes.find(
           (tt) => tt.id === item.ticketTypeId,
         );
-        return sum + (ticketType?.price.toNumber() || 0) * item.quantity;
+        const itemPrice = ticketType?.price.toNumber() ?? 0;
+        return sum + itemPrice * item.quantity;
+        //return sum + (ticketType?.price.toNumber() || 0) * item.quantity;
       }, 0);
 
       const order = await tx.order.create({
@@ -90,7 +92,12 @@ export class PrismaOrderRepository implements IOrderRepository {
         },
       });
 
-      await this.createTicketsForOrder(tx, order.id, orderData.items);
+      await this.createTicketsForOrder(
+        tx,
+        order.id,
+        orderData.items,
+        ticketTypes,
+      );
 
       return order.id;
     });
@@ -100,6 +107,7 @@ export class PrismaOrderRepository implements IOrderRepository {
     tx: Prisma.TransactionClient,
     orderId: string,
     items: Array<{ ticketTypeId: string; quantity: number }>,
+    ticketTypes: Array<{ id: string; price: Prisma.Decimal }>,
   ): Promise<void> {
     for (const item of items) {
       await tx.ticketType.update({
@@ -108,13 +116,15 @@ export class PrismaOrderRepository implements IOrderRepository {
       });
     }
 
-    const allTickets = items.flatMap((item) =>
-      Array.from({ length: item.quantity }, () => ({
+    const allTickets = items.flatMap((item) => {
+      const ticketType = ticketTypes.find((tt) => tt.id === item.ticketTypeId);
+      const pricePaid = ticketType?.price.toNumber() ?? 0;
+      return Array.from({ length: item.quantity }, () => ({
         orderId,
         ticketTypeId: item.ticketTypeId,
-      })),
-    );
-
+        pricePaid,
+      }));
+    });
     if (allTickets.length > 0) {
       await tx.ticket.createMany({
         data: allTickets,
