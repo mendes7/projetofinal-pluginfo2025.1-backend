@@ -2,6 +2,8 @@ import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
+import { apiReference } from '@scalar/nestjs-api-reference';
+import { Request, Response } from 'express';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -27,7 +29,20 @@ async function bootstrap() {
     .build();
 
   const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('api-docs', app, document);
+
+  app.use('/openapi.json', (req: Request, res: Response) => {
+    res.json(document);
+  });
+
+  app.use(
+    '/api-docs',
+    apiReference({
+      theme: 'purple',
+      spec: {
+        url: '/openapi.json',
+      },
+    }),
+  );
 
   app.useGlobalPipes(
     new ValidationPipe({
