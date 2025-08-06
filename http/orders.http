@@ -8,12 +8,12 @@ content-type: application/json
     "buyerCPF": "12345678900",
     "items": [
     {
-        "ticketTypeId": "ce4ad8d0-0a9f-4788-930d-3a93ce50c139",
+        "ticketTypeId": "2c2d08f2-48d3-48a6-99ab-3b2b9911add9",
         "quantity": 2
     },
     {
-        "ticketTypeId": "612162b8-6672-49e2-a252-304676e5f124",
-        "quantity": 100
+        "ticketTypeId": "95ba349a-34cf-45c7-9837-54478122b335",
+        "quantity": 1
     }
     ]
 }

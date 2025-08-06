@@ -12,16 +12,18 @@ import {
   CreatorStatsResponseDto,
   StatsResponseDto,
 } from '../dto/stats-response.dto';
+import { Decimal } from '@prisma/client/runtime/library';
 
 @Injectable()
 export class PrismaEventRepository implements IEventRepository {
   constructor(private prisma: PrismaService) {}
 
   async create(data: Prisma.EventCreateInput): Promise<ResponseEventDto> {
-    return await this.prisma.event.create({
+    const newEvent = await this.prisma.event.create({
       data,
       select: SAFE_EVENT_SELECT,
     });
+    return { ...newEvent, revenue: 0 };
   }
 
   async find(
@@ -102,17 +104,57 @@ export class PrismaEventRepository implements IEventRepository {
       }),
       this.prisma.event.count({ where }),
     ]);
+    const eventsIds = events.map((event) => event.id);
+    const revenueAggregates = await this.prisma.ticket.groupBy({
+      by: ['ticketTypeId'],
+      where: { ticketType: { eventId: { in: eventsIds } } },
+      _sum: { pricePaid: true },
+    });
+    const ticketTypes = await this.prisma.ticketType.findMany({
+      where: { eventId: { in: eventsIds } },
+      select: { id: true, eventId: true },
+    });
+    const typeToEventMap = new Map(
+      ticketTypes.map((tt) => [tt.id, tt.eventId]),
+    );
+    const revenueMap = new Map<string, Decimal>();
+    for (const aggregate of revenueAggregates) {
+      const eventId = typeToEventMap.get(aggregate.ticketTypeId);
+      if (eventId) {
+        const currentRevenue = revenueMap.get(eventId) ?? new Decimal(0);
+        revenueMap.set(
+          eventId,
+          currentRevenue.add(aggregate._sum.pricePaid ?? 0),
+        );
+      }
+    }
+    const eventsWithRevenue = events.map((event) => ({
+      ...event,
+      revenue: revenueMap.get(event.id)?.toNumber() ?? 0,
+    }));
+
     return {
-      data: events,
+      data: eventsWithRevenue,
       total: total,
     };
   }
 
   async findById(id: string): Promise<ResponseEventDto | null> {
-    return await this.prisma.event.findUnique({
+    const event = await this.prisma.event.findUnique({
       where: { id },
       select: SAFE_EVENT_SELECT,
     });
+    if (!event) {
+      return null;
+    }
+    const revenueResult = await this.prisma.ticket.aggregate({
+      _sum: { pricePaid: true },
+      where: { ticketType: { eventId: id } },
+    });
+    return {
+      ...event,
+      revenue: revenueResult._sum.pricePaid?.toNumber() ?? 0,
+    };
   }
 
   async findTicketTypesByEvent(eventId: string): Promise<{ id: string }[]> {
@@ -153,31 +195,25 @@ export class PrismaEventRepository implements IEventRepository {
         })),
       };
     }
-
-    return await this.prisma.event.update({
+    const updatedEvent = await this.prisma.event.update({
       where: { id },
       data: updateData,
-      include: {
-        attractions: true,
-        User: {
-          select: {
-            name: true,
-            image: true,
-            email: true,
-          },
-        },
-        ticketTypes: {
-          select: {
-            id: true,
-            name: true,
-            price: true,
-            quantity: true,
-            sold: true,
-            createdAt: true,
-          },
-        },
+      select: SAFE_EVENT_SELECT,
+    });
+
+    const revenueResult = await this.prisma.ticket.aggregate({
+      _sum: {
+        pricePaid: true,
+      },
+      where: {
+        ticketType: { eventId: id },
       },
     });
+
+    return {
+      ...updatedEvent,
+      revenue: revenueResult._sum.pricePaid?.toNumber() ?? 0,
+    };
   }
 
   async delete(id: string): Promise<void> {
@@ -258,21 +294,43 @@ export class PrismaEventRepository implements IEventRepository {
           },
         }),
 
-        this.prisma.$queryRaw<{ total: number }[]>`
-      SELECT SUM(o.total) as total
-      FROM "Order" o
-      JOIN "Ticket" t ON o.id = t."orderId"
-      JOIN "TicketType" tt ON t."ticketTypeId" = tt.id
-      JOIN "Event" e ON tt."eventId" = e.id
-      WHERE e."userId" = ${userId}
-    `,
+        this.prisma.ticket.aggregate({
+          _sum: {
+            pricePaid: true,
+          },
+          where: {
+            ticketType: {
+              event: {
+                userId: userId,
+              },
+            },
+          },
+        }),
       ]);
+
+    let nextEventWithRevenue: ResponseEventDto | null = null;
+    if (nextEvent) {
+      const revenueResult = await this.prisma.ticket.aggregate({
+        _sum: {
+          pricePaid: true,
+        },
+        where: {
+          ticketType: {
+            eventId: nextEvent.id,
+          },
+        },
+      });
+      nextEventWithRevenue = {
+        ...nextEvent,
+        revenue: revenueResult._sum.pricePaid?.toNumber() ?? 0,
+      };
+    }
 
     return {
       eventsCreated,
-      nextEvent,
+      nextEvent: nextEventWithRevenue,
       ticketsSold,
-      earningsReceived: Number(earningsReceived[0]?.total) || 0,
+      earningsReceived: earningsReceived._sum.pricePaid?.toNumber() ?? 0,
     };
   }
 }

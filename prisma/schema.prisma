@@ -43,16 +43,16 @@ model Event {
 }
 
 model TicketType {
-  id          String    @id @default(uuid())
-  name        String
-  price       Decimal   @db.Decimal(6, 2)
-  quantity    Int
-  sold        Int       @default(0)
-  event       Event     @relation(fields: [eventId], references: [id])
-  eventId     String
-  tickets     Ticket[]
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  id        String   @id @default(uuid())
+  name      String
+  price     Decimal  @db.Decimal(6, 2)
+  quantity  Int
+  sold      Int      @default(0)
+  event     Event    @relation(fields: [eventId], references: [id])
+  eventId   String
+  tickets   Ticket[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Attraction {
@@ -75,13 +75,14 @@ model Order {
 }
 
 model Ticket {
-  id          String     @id @default(uuid())
-  code        String     @unique @default(uuid())
-  order       Order      @relation(fields: [orderId], references: [id])
-  orderId     String
-  ticketType  TicketType @relation(fields: [ticketTypeId], references: [id])
+  id           String     @id @default(uuid())
+  code         String     @unique @default(uuid())
+  order        Order      @relation(fields: [orderId], references: [id])
+  orderId      String
+  pricePaid    Decimal    @db.Decimal(10, 2)
+  ticketType   TicketType @relation(fields: [ticketTypeId], references: [id])
   ticketTypeId String
-  createdAt   DateTime   @default(now())
+  createdAt    DateTime   @default(now())
 }
 
 model PasswordResetToken {
