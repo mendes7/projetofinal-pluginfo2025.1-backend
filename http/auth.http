@@ -3,8 +3,8 @@ POST http://localhost:3333/auth/login
 content-type: application/json
 
 {
-  "email": "user@example.com",
-  "password": "password123"
+  "email": "davistzd@gmail.com",
+  "password": "ce3d8ba0"
 }
 
 ###Login with admin

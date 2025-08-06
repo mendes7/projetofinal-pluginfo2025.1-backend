@@ -1,13 +1,13 @@
 ### Create user
 POST http://localhost:3333/users
 content-type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImFkbWluQGluZm9qci5jb20iLCJpZCI6ImRjNDJiZDkyLWE0ZjMtNGIxMi05NzAxLTg3NTg3ZGE0NzJhOSIsInJvbGUiOiJBRE1JTiIsImlhdCI6MTc1MzkzMDE1OCwiZXhwIjoxNzUzOTMzNzU4fQ.kLDw6E4Z8wIQ7Ko8NffFegJ33p4YCwpWBSIWFLZ4uBY
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImFkbWluQGluZm9qci5jb20iLCJpZCI6IjRlY2M3ZDI3LTU1YzQtNGZkMi1iNjk1LTgwZjBiODUyYjA5ZCIsInJvbGUiOiJBRE1JTiIsImlhdCI6MTc1NDQ5NzA2NSwiZXhwIjoxNzU0NTAwNjY1fQ.AcFuiHldq53ldjYOUCqvaGxUKnIIgcK-toMjM2_091o
 
 {
-  "name": "Test User",
-  "email": "user@example.com",
+  "name": "Davi",
+  "email": "davistzd@gmail.com",
   "image": "https://exemplo.com/imagem_do_show.jpg",
-  "age": 30
+  "age": 24
 }
 
 ### /users                  Get all users

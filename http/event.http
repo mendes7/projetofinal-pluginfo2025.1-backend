@@ -1,11 +1,11 @@
 ### Create event
 POST http://localhost:3333/events
 content-type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6InVzZXJAZXhhbXBsZS5jb20iLCJpZCI6ImI3NDVjY2UzLTI2NTctNGYxMi1iZjc1LTI1YmI1Yjg2MjgzMCIsInJvbGUiOiJFVkVOVF9PV05FUiIsImlhdCI6MTc1MzkxNDkyNSwiZXhwIjoxNzUzOTE4NTI1fQ.TzX_3KfJNxwDbZ2hlLVsoLsGf-8V-XYl3Ezyeq7kV90
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImRhdmlzdHpkQGdtYWlsLmNvbSIsImlkIjoiN2FhYzgyYjItNThiNy00MzNmLTk1MGEtZjI4MzY1NjM5NTAzIiwicm9sZSI6IkVWRU5UX09XTkVSIiwiaWF0IjoxNzU0NDk3MTU1LCJleHAiOjE3NTQ1MDA3NTV9.vaiJjYoxHQFj2NxOFweNtBeqA3Bvf0zKkEZzje4fDls
 
 {
     "name": "Show de Comédia com Afonso Padilha",
-    "date": "2025-07-30T20:00:00.000Z",
+    "date": "2025-09-30T20:00:00.000Z",
     "image": "https://exemplo.com/imagem_do_show.jpg",
     "description": "Uma noite de muitas risadas com um dos maiores comediantes do Brasil.",
     "category": "Teatro",
@@ -35,9 +35,9 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6InVzZXJAZ
 }
 
 ### UPDATE EVENT
-PATCH  http://localhost:3333/events?id=474f287e-d047-4ef0-ad46-86ff13d22f79
+PATCH  http://localhost:3333/events?id=581cf058-5b61-45e9-bbbc-aeb9cc25169a
 content-type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6InVzZXJAZXhhbXBsZS5jb20iLCJpZCI6ImY5NzQ2NWUzLWM0YjktNDc0ZC1iZWQ2LTllZGVhNGMxNzcxZSIsInJvbGUiOiJFVkVOVF9PV05FUiIsImlhdCI6MTc1MzQ2MjA3MywiZXhwIjoxNzUzNDY1NjczfQ.rMMTLF4r8vonnJNq12H65fpb0zOLl8ZP4RxLLvo6uSA
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImRhdmlzdHpkQGdtYWlsLmNvbSIsImlkIjoiN2FhYzgyYjItNThiNy00MzNmLTk1MGEtZjI4MzY1NjM5NTAzIiwicm9sZSI6IkVWRU5UX09XTkVSIiwiaWF0IjoxNzU0NDk3MTU1LCJleHAiOjE3NTQ1MDA3NTV9.vaiJjYoxHQFj2NxOFweNtBeqA3Bvf0zKkEZzje4fDls
 
 {
     "name": "Festival de Verão - Edição Especial",
@@ -49,14 +49,18 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6InVzZXJAZ
     "addressNumber": 150,
     "ticketTypes": [
         {
-            "id": "c83e7333-99fd-43bc-84ac-ea3dc764791e",
             "name": "Pista Premium",
-            "price": 350.00,
-            "quantity": 100
+            "price": 99.57,
+            "quantity": 50
         },
         {
-            "name": "Camarote",
-            "price": 500.00,
+            "name": "Pista Comum",
+            "price": 77.14,
+            "quantity": 150
+        },
+        {
+            "name": "Meia Entrada",
+            "price": 33.17,
             "quantity": 50
         }
     ],
@@ -98,8 +102,8 @@ GET http://localhost:3333/events?active=true
 
 ### Get admin stats
 GET http://localhost:3333/events/stats
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImFkbWluQGluZm9qci5jb20iLCJpZCI6IjBlZTRiYmViLThkMjQtNDJkYy04ZTgyLTA2ZTg3NWQxNThiYSIsInJvbGUiOiJBRE1JTiIsImlhdCI6MTc1NDI1ODA3MiwiZXhwIjoxNzU0MjYxNjcyfQ.03NvB2_m4NeHl_9TylNUwtHNqttZ6IoG_Ib8kKGSvbk
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImFkbWluQGluZm9qci5jb20iLCJpZCI6IjRlY2M3ZDI3LTU1YzQtNGZkMi1iNjk1LTgwZjBiODUyYjA5ZCIsInJvbGUiOiJBRE1JTiIsImlhdCI6MTc1NDQ5NzA2NSwiZXhwIjoxNzU0NTAwNjY1fQ.AcFuiHldq53ldjYOUCqvaGxUKnIIgcK-toMjM2_091o
 
 ### Get creator stats
 GET http://localhost:3333/events/creator-stats
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6Im5hdGFubWVuZGVzcmFtb3NAZ21haWwuY29tIiwiaWQiOiJlZDVkMDg2Zi04ZTc1LTRmMzYtOTBjMS1mOWQ4YjVjZWEzNjAiLCJyb2xlIjoiRVZFTlRfT1dORVIiLCJpYXQiOjE3NTQyNTc1NTAsImV4cCI6MTc1NDI2MTE1MH0.5uCPevsz5Q6aCrKQLsJT5zJuYuMWi0klRO2EXXzGWA8
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImRhdmlzdHpkQGdtYWlsLmNvbSIsImlkIjoiN2FhYzgyYjItNThiNy00MzNmLTk1MGEtZjI4MzY1NjM5NTAzIiwicm9sZSI6IkVWRU5UX09XTkVSIiwiaWF0IjoxNzU0NDk3MTU1LCJleHAiOjE3NTQ1MDA3NTV9.vaiJjYoxHQFj2NxOFweNtBeqA3Bvf0zKkEZzje4fDls
