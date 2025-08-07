@@ -49,4 +49,12 @@ export class UpdateUserDto {
   @Min(0)
   @IsNotEmpty()
   age?: number;
+
+  @ApiPropertyOptional({
+    description: 'Url of image',
+    example: 'https://avatars.githubusercontent.com/u/1021906?s=280&v=4',
+  })
+  @IsOptional()
+  @IsString()
+  image?: string;
 }
