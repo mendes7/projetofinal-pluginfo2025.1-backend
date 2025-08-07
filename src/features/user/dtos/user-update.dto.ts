@@ -4,6 +4,7 @@ import {
   MinLength,
   MaxLength,
   Matches,
+  IsUrl,
 } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
@@ -34,4 +35,12 @@ export class UpdateUserDto {
     message: 'Password must contain at least 1 letter and 1 number',
   })
   password?: string;
+
+  @ApiPropertyOptional({
+    description: 'Url of image',
+    example: 'https://avatars.githubusercontent.com/u/1021906?s=280&v=4',
+  })
+  @IsUrl()
+  @IsOptional()
+  image?: string;
 }
