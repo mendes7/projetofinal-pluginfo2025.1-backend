@@ -4,6 +4,9 @@ import {
   MinLength,
   MaxLength,
   Matches,
+  IsInt,
+  Min,
+  IsNotEmpty,
 } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
@@ -34,4 +37,16 @@ export class UpdateUserDto {
     message: 'Password must contain at least 1 letter and 1 number',
   })
   password?: string;
+
+  @ApiPropertyOptional({
+    description: 'User age (must be a positive integer)',
+    example: 25,
+    minimum: 0,
+    required: true,
+  })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @IsNotEmpty()
+  age?: number;
 }

@@ -75,7 +75,7 @@ export class UserService implements IUserService {
     requestingUser: { id: string; role: string },
     data: UpdateUserDto,
   ): Promise<UserResponseDto> {
-    if (requestingUser.id !== id && requestingUser.role !== 'ADMIN') {
+    if (requestingUser.id !== id && requestingUser.role == 'EVENT_OWNER') {
       throw new ForbiddenException(
         'You are not authorized to update this user',
       );

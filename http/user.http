@@ -23,11 +23,12 @@ DELETE http://localhost:3333/users?id=9214ebcb-4755-4045-8c17-54d420d569bd
 Content-Type: application/json
 
 ### Update user
-PATCH http://localhost:3333/users?id=f80f8b7f-22a6-409b-a0d3-2aa95be618b8
+PATCH http://localhost:3333/users?id=ed32dfdf-8d88-40ad-9f4d-a3088eec9fa8
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6Im5hdGFubWVuZGVzcmFtb3NAZ21haWwuY29tIiwiaWQiOiIxYzBhMTJlNi0wMWQ4LTQwNGYtODA4ZS01ZGU3NTVmNjQ2MmQiLCJyb2xlIjoiRVZFTlRfT1dORVIiLCJpYXQiOjE3NTQ1MzQwNzksImV4cCI6MTc1NDUzNzY3OX0.dkuu2UxEHhSb8rZWzIxlBd9DK6plLGnkjQiZSOVUNk8
 Content-Type: application/json
 
 {
-  "name": "Updated User"
+  "age": "31"
 }
 
 
