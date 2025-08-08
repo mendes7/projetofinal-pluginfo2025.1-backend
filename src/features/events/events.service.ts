@@ -1,11 +1,9 @@
 import {
   BadRequestException,
   ForbiddenException,
-  Inject,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { CreateEventDto } from './dto/create-event.dto';
 import { UpdateEventDto } from './dto/update-event.dto';
 import { IEventService } from './interface/event-service.interface';
@@ -17,14 +15,10 @@ import {
   CreatorStatsResponseDto,
   StatsResponseDto,
 } from './dto/stats-response.dto';
-import { Cache } from 'cache-manager';
 
 @Injectable()
 export class EventsService implements IEventService {
-  constructor(
-    private eventRepository: IEventRepository,
-    @Inject(CACHE_MANAGER) private cacheManager: Cache,
-  ) {}
+  constructor(private eventRepository: IEventRepository) {}
 
   async create(
     createEventDto: CreateEventDto,
@@ -147,33 +141,13 @@ export class EventsService implements IEventService {
       throw new ForbiddenException('You are not allowed to access stats');
     }
 
-    // const CACHE_KEY = 'events_stats';
-
-    // const cachedStats =
-    //   await this.cacheManager.get<StatsResponseDto>(CACHE_KEY);
-    // if (cachedStats) {
-    //   return cachedStats;
-    // }
-
     const stats = await this.eventRepository.getStats();
-
-    // await this.cacheManager.set(CACHE_KEY, stats, 3600000);
 
     return stats;
   }
 
   async getCreatorStats(userId: string): Promise<CreatorStatsResponseDto> {
-    // const CACHE_KEY = 'creator_events_stats';
-
-    // const cachedStats =
-    //   await this.cacheManager.get<CreatorStatsResponseDto>(CACHE_KEY);
-    // if (cachedStats) {
-    //   return cachedStats;
-    // }
-
     const stats = await this.eventRepository.getCreatorStats(userId);
-
-    // await this.cacheManager.set(CACHE_KEY, stats, 3600000);
 
     return stats;
   }

@@ -124,10 +124,6 @@ export class EventsController {
     description: 'Statistics retrieved successfully',
     type: StatsResponseDto,
   })
-  @ApiResponse({
-    status: 500,
-    description: 'Internal server error',
-  })
   async getStats(
     @Request() req: { user: AuthUserDto },
   ): Promise<StatsResponseDto> {
@@ -147,14 +143,7 @@ export class EventsController {
     description: 'Creator statistics retrieved successfully',
     type: CreatorStatsResponseDto,
   })
-  @ApiResponse({
-    status: 404,
-    description: 'Creator not found',
-  })
-  @ApiResponse({
-    status: 500,
-    description: 'Internal server error',
-  })
+  @ApiResponses.NotFound()
   async getCreatorStats(
     @Request() req: { user: AuthUserDto },
   ): Promise<CreatorStatsResponseDto> {

@@ -8,11 +8,7 @@ import { Request, Response } from 'express';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  const allowedOrigins = [
-    'http://localhost:3333',
-    'http://localhost:3000',
-    process.env.FRONTEND_URL,
-  ].filter(Boolean);
+  const allowedOrigins = [process.env.FRONTEND_URL].filter(Boolean);
 
   app.enableCors({
     origin: allowedOrigins.length ? allowedOrigins : false,
