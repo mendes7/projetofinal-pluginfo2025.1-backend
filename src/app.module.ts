@@ -1,4 +1,4 @@
-import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
 import { UserModule } from './features/user/user.module';
@@ -10,7 +10,6 @@ import { MailModule } from './modules/mail/mail.module';
 import { MailService } from './modules/mail/mail.service';
 import { EventsModule } from './features/events/events.module';
 import { OrderModule } from './features/order/order.module';
-import { OriginGuardMiddleware } from './common/middleware/origin-guard.middleware';
 
 @Module({
   imports: [
@@ -39,8 +38,4 @@ import { OriginGuardMiddleware } from './common/middleware/origin-guard.middlewa
     MailService,
   ],
 })
-export class AppModule implements NestModule {
-  configure(consumer: MiddlewareConsumer) {
-    consumer.apply(OriginGuardMiddleware).forRoutes('*');
-  }
-}
+export class AppModule {}
