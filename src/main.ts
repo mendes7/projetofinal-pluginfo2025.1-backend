@@ -3,18 +3,40 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { apiReference } from '@scalar/nestjs-api-reference';
-import { Request, Response } from 'express';
+import { Request, Response, NextFunction } from 'express';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  const allowedOrigins = [process.env.FRONTEND_URL].filter(Boolean);
+  const frontendUrl = process.env.FRONTEND_URL;
 
+  if (!frontendUrl) {
+    process.exit(1);
+  }
   app.enableCors({
-    origin: allowedOrigins.length ? allowedOrigins : false,
+    origin: frontendUrl,
     methods: ['GET', 'POST', 'PATCH', 'DELETE'],
     credentials: true,
     allowedHeaders: ['Content-Type', 'Authorization'],
+  });
+
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    const origin = req.headers.origin;
+
+    if (!origin) {
+      return res.status(403).json({
+        error: 'Access denied',
+        message: 'Requests without origin are not allowed',
+      });
+    }
+
+    if (origin !== frontendUrl) {
+      return res.status(403).json({
+        error: 'Access denied',
+        message: 'Origin not authorized',
+      });
+    }
+    next();
   });
 
   const config = new DocumentBuilder()
