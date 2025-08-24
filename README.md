@@ -53,9 +53,122 @@ $ npm run test
 # e2e tests
 $ npm run test:e2e
 
-# test coverage
+# tests coverage
 $ npm run test:cov
 ```
+
+## 📄 Documentação Técnica — FUSA API
+
+A API foi desenvolvida em TypeScript utilizando o framework NestJS com Express como plataforma HTTP subjacente.
+Principais bibliotecas e ferramentas utilizadas:
+
+NestJS — Estrutura modular e escalável para desenvolvimento de APIs.
+
+Prisma ORM — Conexão e manipulação de dados no banco PostgreSQL.
+
+JWT + Passport — Autenticação baseada em token.
+
+class-validator / class-transformer — Validação e transformação de dados de entrada.
+
+Nodemailer + Handlebars — Envio de e-mails com templates dinâmicos.
+
+Swagger/Scalar — Documentação interativa via Swagger.
+
+Throttler — Limitação de taxa (rate limiting) para segurança.
+
+Jest - Testes automatizados unitários / e2e
+
+## Padrões de Organização de Código
+
+Arquitetura Modular — Cada funcionalidade é isolada em seu próprio módulo.
+
+Repository Pattern — Interfaces e implementações para acesso a dados.
+
+DTOs — Definição clara dos dados aceitos e retornados.
+
+Interfaces de Serviço — Facilita a troca ou teste de implementações.
+
+Nomenclatura padronizada — _.controller.ts, _.service.ts, \*.module.ts.
+
+## Estratégia de Autenticação e Autorização
+
+JWT (stateless) — Gerado no login e enviado no header Authorization: Bearer.
+
+Roles — ADMIN e EVENT_OWNER definidos no schema.prisma.
+
+    Usuários novos têm papel padrão EVENT_OWNER.
+
+    Uso de Guards para proteger rotas baseadas no papel do usuário.
+
+Fluxos Suportados:
+
+    Login
+
+    Reset de senha (token enviado por e-mail)
+
+    Proteção de rotas privadas via @UseGuards(AuthGuard('jwt')).
+
+## Conexão com Banco de Dados
+
+Banco: PostgreSQL
+
+ORM: Prisma
+
+Configuração: URL de conexão via variável de ambiente DATABASE_URL.
+
+Migrations: Controladas pelo Prisma (prisma migrate dev/deploy).
+
+Schema: Definido em prisma/schema.prisma.
+
+## Estratégias de Tratamento de Erros
+
+Uso do tratamento padrão do NestJS com HttpException.
+
+Validação de entrada com class-validator e ValidationPipe global:
+
+    whitelist: true — Remove campos não permitidos.
+
+    forbidNonWhitelisted: true — Rejeita campos inesperados.
+
+    Conversão automática de tipos (enableImplicitConversion).
+
+Mensagens de erro consistentes definidas nos DTOs.
+
+## Testes Automatizados
+
+Framework: Jest.
+
+Testes unitários: Controllers e Services.
+
+Testes E2E: Utilizando supertest e banco isolado.
+
+## Integrações com Serviços Externos
+
+Nodemailer via Gmail SMTP.
+
+Templates Handlebars (.hbs) para:
+
+    Envio de senha inicial.
+
+    Confirmação de pedido.
+
+    Recuperação de senha.
+
+## Políticas de Segurança
+
+CORS habilitado para domínios permitidos:
+
+    Valor de FRONTEND_URL no .env.
+
+Rate Limiting:
+
+    Global: 50 req/minuto
+
+    Login: 5 req/minuto
+
+    Requisição de reset de senha: 3 req/hora
+
+Autenticação Bearer Token via JWT.
 
 ## Support
 
